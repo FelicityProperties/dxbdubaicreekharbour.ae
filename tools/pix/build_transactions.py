@@ -8,8 +8,10 @@ Rules (the same as every snapshot since October 2026):
 - Latest rows: the 200 most recent ready (existing) sales, 200 off-plan sales and 200 apartment rentals the register
   holds. Related-party transfers ("no_party_link") and completion re-registrations of the same purchase
   ("prior_buyer_retained") are left out of the sales rows.
-- 12-month figures: the 12 full calendar months ending with the month in definitions.coverage. When coverage moves,
-  move the window dates in queries.json to match; this script refuses to build from a mismatched window.
+- 12-month figures: the 12 full calendar months ending with the as-of month. Until December 2026 every result named
+  it in definitions.coverage; since then the results state no load month and the supplier's catalogue names it
+  (propertyindex_catalog, sales, semantics.medians.period), so the window dates in queries.json carry it. When the
+  month moves, move the window dates in queries.json to match; this script refuses to build from a mismatched window.
 - A building maps to a site project through project_map.json (longest prefix first). A registration the register has
   not yet tied to a building is labelled as a new launch; other buildings keep the register's name.
 """
@@ -58,10 +60,16 @@ def r0(x):
 
 # ── The 12-month window follows the coverage month, and the 12-month queries must have used it. ──
 files = [f for f in QUERIES]
-coverages = {load(f)["definitions"]["coverage"] for f in files}
+coverages = {load(f)["definitions"].get("coverage") for f in files}
 if len(coverages) != 1:
     sys.exit(f"queries disagree on coverage: {coverages}")
 coverage = coverages.pop()
+if coverage is None:  # no load month in the results (since December 2026): the queries' window carries the catalogue's
+    ends = {flt["value"][1] for q in QUERIES.values() for flt in q["input"].get("filters", []) if flt.get("operator") == "between"}
+    if len(ends) != 1:
+        sys.exit(f"the 12-month queries end on different dates: {ends}")
+    end = datetime.date.fromisoformat(ends.pop())
+    coverage = f"DLD registrations loaded through {calendar.month_name[end.month]} {end.year}"
 m = re.fullmatch(r"DLD registrations loaded through (\w+) (\d{4})", coverage)
 if not m:
     sys.exit(f"unexpected coverage wording: {coverage!r}")

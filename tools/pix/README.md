@@ -25,10 +25,16 @@ Department only; the supplier is named here and in `VERCEL-LAYER.md`, never in p
 3. Build the snapshot:
    `python3 -I tools/pix/build_transactions.py <today, YYYY-MM-DD>`.
    It refuses to build if a 12-month aggregate came back incomplete, or if the window in the queries does not match
-   the coverage month.
-4. **When `definitions.coverage` moves to a new month** (for example "…through November 2026"):
+   the as-of month.
+4. **When the as-of month moves** (for example to November 2026). Until December 2026 every result named it in
+   `definitions.coverage`; since then the results state no load month, and the supplier's catalogue names it
+   (`propertyindex_catalog` for `sales`, `semantics.medians.period`: "The current as-of month is …"). Check it before
+   each refresh.
    - Move the `between` dates of the seven 12-month queries in `queries.json`. The window is the 12 full months ending
-     with the coverage month.
+     with the as-of month; the build takes the site's "loaded through" month from the window's end when the results
+     state none.
+   - The supplier gives no median, P25 or P75 for a group of fewer than five records (its count stays): such a group
+     shows a dash.
    - Run them again and build.
    - `npm test` then says whether the DLD figures card moved. If it did, update `src/data/benefits.ts` and
      `design/benefits-sources.json` to the template in `Benefits.tsx`.
