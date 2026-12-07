@@ -10,7 +10,7 @@ Department only; the supplier is named here and in `VERCEL-LAYER.md`, never in p
 | `capture.py` | Copies each query's result, unchanged, out of the agent transcripts into `raw/`. |
 | `build_transactions.py` | Builds `src/data/transactions.json` from `raw/`. |
 | `project_map.json` | Register location → site project. It reproduces every building-to-project match of the 6 Nov 2026 snapshot. |
-| `raw/` | The raw results. Kept local and git-ignored: the queries can always fetch them again. |
+| `raw/` | The raw results, plus `asof.json` (the catalogue's as-of sentence). Kept local and git-ignored: the queries can always fetch them again. |
 
 ## "refresh pix"
 
@@ -18,17 +18,25 @@ Department only; the supplier is named here and in `VERCEL-LAYER.md`, never in p
    agents, so the rows never pass through the main conversation. Collect each agent's report as a list of
    `{"file", "queryId", "ok"}`.
    - The connector's `queryId` is a fingerprint of the query, so an unchanged query keeps its ID.
-   - For example `sales_existing_p1.json` is `d4bebca10c924aaaacd34c42`.
+   - For example `sales_existing_p1.json` is `c3f624cc2dc6213f1999deac` (since the connector's December 2026 update;
+     it was `d4bebca10c924aaaacd34c42` before).
+   - In one of the agents, also call `mcp__PropertyIndex__propertyindex_catalog` once for the entity `sales`. Since
+     December 2026 a query result states no load month ("No load date is given. Every record carries its own
+     dates."); the catalogue states it: "…The current as-of month is November 2026: the period runs from 2025-12-01 to
+     2026-11-30." (`catalog.semantics.medians.period`).
 2. Copy the results out:
    `python3 -I tools/pix/capture.py <the run's transcript dir> <reports.json>`.
-   It accepts only real results (a `rows` list plus `definitions`), never an agent's retelling.
+   It accepts only real results (a `rows` list plus `definitions`), never an agent's retelling, and saves the
+   catalogue's as-of sentence, word for word, to `raw/asof.json`. Copy only this run's agent transcripts into the
+   directory you give it.
 3. Build the snapshot:
    `python3 -I tools/pix/build_transactions.py <today, YYYY-MM-DD>`.
-   It refuses to build if a 12-month aggregate came back incomplete, or if the window in the queries does not match
-   the coverage month.
-4. **When `definitions.coverage` moves to a new month** (for example "…through November 2026"):
+   The site's line "DLD registrations loaded through <month>" is the catalogue's as-of month. The build refuses if a
+   12-month aggregate came back incomplete, if `raw/asof.json` is older than the results (the catalogue lookup was
+   skipped), or if the window in the queries is not the period the catalogue states.
+4. **When the as-of month moves** (for example to "December 2026"):
    - Move the `between` dates of the seven 12-month queries in `queries.json`. The window is the 12 full months ending
-     with the coverage month.
+     with the as-of month: the period the catalogue states.
    - Run them again and build.
    - `npm test` then says whether the DLD figures card moved. If it did, update `src/data/benefits.ts` and
      `design/benefits-sources.json` to the template in `Benefits.tsx`.

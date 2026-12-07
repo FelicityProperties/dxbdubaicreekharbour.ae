@@ -48,7 +48,7 @@ export const BENEFITS: Benefit[] = [
   },
   {
     "title": "A registered rental and resale market",
-    "body": "Dubai Land Department records for the 12 months to 31 October 2026 show 4,040 new tenancy contracts and 2,491 renewals registered for apartments in Dubai Creek Harbour, with a median rent of AED 95,000 across 2,678 one-bedroom contracts. The same records show 965 ready-apartment sales registered in that window; these are registered contracts and sales, not valuations or forecasts.",
+    "body": "Dubai Land Department records for the 12 months to 30 November 2026 show 4,175 new tenancy contracts and 2,543 renewals registered for apartments in Dubai Creek Harbour, with a median rent of AED 95,000 across 2,720 one-bedroom contracts. The same records show 935 ready-apartment sales registered in that window; these are registered contracts and sales, not valuations or forecasts.",
     "sourceUrl": "dld-snapshot",
     "kind": "dld-snapshot"
   },
