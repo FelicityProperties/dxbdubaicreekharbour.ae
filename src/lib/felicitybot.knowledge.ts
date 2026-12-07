@@ -51,12 +51,17 @@ function planText(p: Project): string | null {
 
 const count = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 const middle = (lo: number | null, hi: number | null, fmt: (n: number) => string) => (lo != null && hi != null && lo !== hi ? ` (middle half ${fmt(lo)}–${fmt(hi)})` : "");
+/** ", median 2,436 AED/sq ft", or nothing where the register gives no figure: the supplier publishes no median for fewer
+ * than five records, and the assistant must never quote "—" as a figure. */
+const fig = (text: string, v: number | null | undefined, fmt: (n: number) => string, unit = "") => (v == null ? "" : `, ${text} ${fmt(v)}${unit}`);
+/** Said once where a group's records are too few for any median. */
+const thin = (...vs: (number | null | undefined)[]) => (vs.every((v) => v == null) ? " (too few for a median)" : "");
 
 function registered(p: Project): string | null {
   const b = buildingsFor(p.slug);
   if (!b.sales.length && !b.rentals.length) return p.isNewLaunch ? "No rows of its own yet: new-launch registrations appear in the register before they are assigned to a building." : `No registered market sales or tenancy contracts in the ${TX.window.label} window.`;
-  const sales = b.sales.map((s) => `${s.building} (${s.basis === "ready" ? "ready" : "off-plan"}): ${count(s.count, "sale", "sales")}, median ${num(s.medianPsf)} AED/sq ft${middle(s.p25Psf, s.p75Psf, num)}, median price ${aed(s.medianPrice)}`);
-  const rents = b.rentals.map((r) => `${r.building}: ${count(r.count, "tenancy contract", "tenancy contracts")}, median annual rent ${aed(r.medianRent)}${middle(r.p25Rent, r.p75Rent, aed)}${r.medianRentPsf != null ? `, median ${num(r.medianRentPsf)} AED/sq ft/yr` : ""}`);
+  const sales = b.sales.map((s) => `${s.building} (${s.basis === "ready" ? "ready" : "off-plan"}): ${count(s.count, "sale", "sales")}${fig("median", s.medianPsf, num, " AED/sq ft")}${middle(s.p25Psf, s.p75Psf, num)}${fig("median price", s.medianPrice, aed)}${thin(s.medianPsf, s.medianPrice)}`);
+  const rents = b.rentals.map((r) => `${r.building}: ${count(r.count, "tenancy contract", "tenancy contracts")}${fig("median annual rent", r.medianRent, aed)}${middle(r.p25Rent, r.p75Rent, aed)}${fig("median", r.medianRentPsf, num, " AED/sq ft/yr")}${thin(r.medianRent, r.medianRentPsf)}`);
   return join(sales.length ? `Sales (${TX.window.label}): ${sales.join("; ")}` : null, rents.length ? `Rents (${TX.window.label}): ${rents.join("; ")}` : null);
 }
 
@@ -95,12 +100,12 @@ function marketBlock(): string {
   return join(
     "## Registered sales and rents (Dubai Land Department) — /market",
     `Source: ${TX.source.basis}. 12-month summaries cover ${TX.window.label}; the latest individual rows were registered up to ${dateLong(LATEST_ROW)}; snapshot taken ${dateLong(TX.source.snapshotDate)}. ${TX.source.filters}`,
-    `Sales, ${TX.window.label}: ${TX.summary.sales.map((s) => `${by(s)}: ${count(s.count, "sale", "sales")}, median ${num(s.medianPsf)} AED/sq ft (middle half ${num(s.p25Psf)}–${num(s.p75Psf)}), median price ${aed(s.medianPrice)}`).join("; ")}.`,
-    `Sales by bedroom: ${TX.summary.salesByBedroom.map((s) => `${by(s)} ${s.bedrooms}: ${count(s.count, "sale", "sales")}, median price ${aed(s.medianPrice)} (middle half ${aed(s.p25Price)}–${aed(s.p75Price)}), median ${num(s.medianPsf)} AED/sq ft, median size ${num(s.medianSizeSqft)} sq ft`).join("; ")}.`,
-    `Rents by bedroom (annual): ${TX.summary.rentalsByBedroom.map((r) => `${r.bedrooms}: ${count(r.count, "contract", "contracts")}, median ${aed(r.medianRent)} (middle half ${aed(r.p25Rent)}–${aed(r.p75Rent)}), median ${num(r.medianRentPsf)} AED/sq ft/yr, median size ${num(r.medianSizeSqft)} sq ft`).join("; ")}.`,
-    `New contracts vs renewals: ${TX.summary.rentalsNewVsRenewal.map((r) => `${r.newContract ? "new" : "renewals"}: ${count(r.count, "contract", "contracts")}, median ${aed(r.medianRent)}`).join("; ")}.`,
-    other.length ? `Other buildings (not on a project page), sales: ${other.map((b) => `${b.building} (${b.basis === "ready" ? "ready" : "off-plan"}): ${count(b.count, "sale", "sales")}, median ${num(b.medianPsf)} AED/sq ft, median price ${aed(b.medianPrice)}`).join("; ")}.` : null,
-    otherRent.length ? `Other buildings, rents: ${otherRent.map((b) => `${b.building}: ${count(b.count, "contract", "contracts")}, median ${aed(b.medianRent)}`).join("; ")}.` : null,
+    `Sales, ${TX.window.label}: ${TX.summary.sales.map((s) => `${by(s)}: ${count(s.count, "sale", "sales")}${fig("median", s.medianPsf, num, " AED/sq ft")}${middle(s.p25Psf, s.p75Psf, num)}${fig("median price", s.medianPrice, aed)}${thin(s.medianPsf, s.medianPrice)}`).join("; ")}.`,
+    `Sales by bedroom: ${TX.summary.salesByBedroom.map((s) => `${by(s)} ${s.bedrooms}: ${count(s.count, "sale", "sales")}${fig("median price", s.medianPrice, aed)}${middle(s.p25Price, s.p75Price, aed)}${fig("median", s.medianPsf, num, " AED/sq ft")}${fig("median size", s.medianSizeSqft, num, " sq ft")}${thin(s.medianPrice, s.medianPsf)}`).join("; ")}.`,
+    `Rents by bedroom (annual): ${TX.summary.rentalsByBedroom.map((r) => `${r.bedrooms}: ${count(r.count, "contract", "contracts")}${fig("median", r.medianRent, aed)}${middle(r.p25Rent, r.p75Rent, aed)}${fig("median", r.medianRentPsf, num, " AED/sq ft/yr")}${fig("median size", r.medianSizeSqft, num, " sq ft")}${thin(r.medianRent, r.medianRentPsf)}`).join("; ")}.`,
+    `New contracts vs renewals: ${TX.summary.rentalsNewVsRenewal.map((r) => `${r.newContract ? "new" : "renewals"}: ${count(r.count, "contract", "contracts")}${fig("median", r.medianRent, aed)}${thin(r.medianRent)}`).join("; ")}.`,
+    other.length ? `Other buildings (not on a project page), sales: ${other.map((b) => `${b.building} (${b.basis === "ready" ? "ready" : "off-plan"}): ${count(b.count, "sale", "sales")}${fig("median", b.medianPsf, num, " AED/sq ft")}${fig("median price", b.medianPrice, aed)}${thin(b.medianPsf, b.medianPrice)}`).join("; ")}.` : null,
+    otherRent.length ? `Other buildings, rents: ${otherRent.map((b) => `${b.building}: ${count(b.count, "contract", "contracts")}${fig("median", b.medianRent, aed)}${thin(b.medianRent)}`).join("; ")}.` : null,
     "For the individual latest sales and tenancy contracts, link to /market.",
   );
 }
