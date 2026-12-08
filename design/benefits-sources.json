@@ -54,7 +54,7 @@
       "body": "Dubai Land Department records for the 12 months to 30 November 2026 show 4,175 new tenancy contracts and 2,543 renewals registered for apartments in Dubai Creek Harbour, with a median rent of AED 95,000 across 2,720 one-bedroom contracts. The same records show 935 ready-apartment sales registered in that window; these are registered contracts and sales, not valuations or forecasts.",
       "sourceQuote": "Dubai Land Department registration records, 12 months to 30 November 2026; snapshot taken 7 December 2026; apartments and market sales only.",
       "sourceUrl": "dld-snapshot",
-      "sourceFile": "/tmp/claude-0/-home-user/5676339d-7b82-54ab-b550-4fe9e084fef2/scratchpad/enhance/gen/transactions.json",
+      "sourceFile": "src/data/transactions.json",
       "kind": "dld-snapshot"
     },
     {

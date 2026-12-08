@@ -8,10 +8,8 @@ Rules (the same as every snapshot since October 2026):
 - Latest rows: the 200 most recent ready (existing) sales, 200 off-plan sales and 200 apartment rentals the register
   holds. Related-party transfers ("no_party_link") and completion re-registrations of the same purchase
   ("prior_buyer_retained") are left out of the sales rows.
-- 12-month figures: the 12 full calendar months ending with the as-of month. Until December 2026 every result named
-  it in definitions.coverage; since then the results state no load month and the supplier's catalogue names it
-  (propertyindex_catalog, sales, semantics.medians.period), so the window dates in queries.json carry it. When the
-  month moves, move the window dates in queries.json to match; this script refuses to build from a mismatched window.
+- 12-month figures: the 12 full calendar months ending with the month in definitions.coverage. When coverage moves,
+  move the window dates in queries.json to match; this script refuses to build from a mismatched window.
 - A building maps to a site project through project_map.json (longest prefix first). A registration the register has
   not yet tied to a building is labelled as a new launch; other buildings keep the register's name.
 """
@@ -59,17 +57,30 @@ def r0(x):
 
 
 # ── The 12-month window follows the coverage month, and the 12-month queries must have used it. ──
+# Until November 2026 every result stated its load month (definitions.coverage). Since December 2026 a result states
+# none ("No load date is given. Every record carries its own dates."); the connector's catalogue states it instead,
+# and capture.py saves that sentence, word for word, to raw/asof.json: "The 12 complete calendar months ending at the
+# as-of month, the last complete month before the latest DLD delivery. The current as-of month is November 2026: the
+# period runs from 2025-12-01 to 2026-11-30." The site keeps its wording, "DLD registrations loaded through <month>".
 files = [f for f in QUERIES]
-coverages = {load(f)["definitions"].get("coverage") for f in files}
-if len(coverages) != 1:
-    sys.exit(f"queries disagree on coverage: {coverages}")
-coverage = coverages.pop()
-if coverage is None:  # no load month in the results (since December 2026): the queries' window carries the catalogue's
-    ends = {flt["value"][1] for q in QUERIES.values() for flt in q["input"].get("filters", []) if flt.get("operator") == "between"}
-    if len(ends) != 1:
-        sys.exit(f"the 12-month queries end on different dates: {ends}")
-    end = datetime.date.fromisoformat(ends.pop())
-    coverage = f"DLD registrations loaded through {calendar.month_name[end.month]} {end.year}"
+stated = {load(f)["definitions"]["coverage"] for f in files if "coverage" in load(f)["definitions"]}
+ASOF = os.path.join(RAW, "asof.json")
+period = None
+if stated:
+    if len(stated) != 1:
+        sys.exit(f"queries disagree on coverage: {stated}")
+    coverage = stated.pop()
+elif os.path.exists(ASOF):
+    if os.path.getmtime(ASOF) < max(os.path.getmtime(os.path.join(RAW, f)) for f in files):
+        sys.exit("raw/asof.json is older than the query results: run the catalogue lookup with the queries and capture again")
+    said = json.load(open(ASOF, encoding="utf-8"))["text"]
+    a = re.search(r"The current as-of month is ([A-Z][a-z]+) (\d{4}): the period runs from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})\.", said)
+    if not a:
+        sys.exit(f"unexpected as-of wording in raw/asof.json: {said!r}")
+    coverage = f"DLD registrations loaded through {a.group(1)} {a.group(2)}"
+    period = [a.group(3), a.group(4)]
+else:
+    sys.exit("no load month: the results state none and raw/asof.json is missing; run the catalogue lookup with the queries")
 m = re.fullmatch(r"DLD registrations loaded through (\w+) (\d{4})", coverage)
 if not m:
     sys.exit(f"unexpected coverage wording: {coverage!r}")
@@ -79,6 +90,8 @@ last = calendar.monthrange(year, month)[1]
 w_to = datetime.date(year, month, last)
 w_from = datetime.date(year, 1, 1) if month == 12 else datetime.date(year - 1, month + 1, 1)  # 12 full months ending with w_to
 window = [w_from.isoformat(), w_to.isoformat()]
+if period and period != window:
+    sys.exit(f"the catalogue's period {period} is not the 12 full months to its as-of month {window}: check its wording")
 for f, q in QUERIES.items():
     for flt in q["input"].get("filters", []):
         if flt.get("operator") == "between" and flt["value"] != window:
