@@ -55,18 +55,19 @@ function projectLine(p: Project): string {
 function marketLines(): string[] {
   const beds = Array.from(new Set(TX.summary.salesByBedroom.map((r) => r.bedrooms))).sort((a, b) => bedOrder(a) - bedOrder(b));
   const cell = (basis: "ready" | "offplan", b: string) => TX.summary.salesByBedroom.find((r) => r.basis === basis && r.bedrooms === b);
-  const side = (label: string, r: ReturnType<typeof cell>) => (r && r.count >= MIN_ROWS ? `${label} ${count(r.count, "sale", "sales")}, median ${aed(r.medianPrice)}` : null);
+  // A median the register gives: none below five records (MIN_ROWS), and each field has its own count.
+  const side = (label: string, r: ReturnType<typeof cell>) => (r && r.count >= MIN_ROWS && r.medianPrice != null ? `${label} ${count(r.count, "sale", "sales")}, median ${aed(r.medianPrice)}` : null);
   const bedSales = beds
     .map((b) => [b, [side("ready", cell("ready", b)), side("off-plan", cell("offplan", b))].filter(Boolean).join("; ")] as const)
     .filter(([, sides]) => sides)
     .map(([b, sides]) => `${b}: ${sides}`);
   const rents = TX.summary.rentalsByBedroom
-    .filter((r) => r.count >= MIN_ROWS)
+    .filter((r) => r.count >= MIN_ROWS && r.medianRent != null)
     .sort((a, b) => bedOrder(a.bedrooms) - bedOrder(b.bedrooms))
     .map((r) => `${r.bedrooms}: ${count(r.count, "contract", "contracts")}, median ${aed(r.medianRent)} a year`);
   const list = (label: string, items: string[]) => (items.length ? [`- ${label}: ${items.join(". ")}.`] : []);
   return [
-    ...TX.summary.sales.map((s) => `- ${s.basis === "ready" ? "Ready" : "Off-plan"} apartments: ${count(s.count, "registered sale", "registered sales")}, median ${num(s.medianPsf)} AED per sq ft, median price ${aed(s.medianPrice)}.`),
+    ...TX.summary.sales.map((s) => `- ${s.basis === "ready" ? "Ready" : "Off-plan"} apartments: ${count(s.count, "registered sale", "registered sales")}${s.medianPsf != null ? `, median ${num(s.medianPsf)} AED per sq ft` : ""}${s.medianPrice != null ? `, median price ${aed(s.medianPrice)}` : ""}.`),
     ...list("Apartment sales by bedroom (median registered price)", bedSales),
     ...list("Apartment rents by bedroom (registered tenancy contracts, new and renewed; annual rent)", rents),
   ];

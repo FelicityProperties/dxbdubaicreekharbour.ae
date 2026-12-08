@@ -128,7 +128,9 @@ Both data files carry the date they were taken. To refresh:
 1. Re-run the Emaar extraction and `build.py` to regenerate
    `src/data/projects.ts` (prices, unit counts, sizes, schedules, status).
 2. Re-query PropertyIndex and run `build_transactions.py` to regenerate
-   `src/data/transactions.json`.
+   `src/data/transactions.json`: the steps, including where the as-of month
+   comes from since the connector's December 2026 update, are in
+   `tools/pix/README.md` ("refresh pix").
 3. Run `npm run sitemap` and `npm run i18n:keys`. A refresh that only moves
    numbers needs no new translation (the window label, coverage line and DLD
    figures card are rebuilt from templates). New or changed text — a new
@@ -137,9 +139,8 @@ Both data files carry the date they were taken. To refresh:
    (glossary in `src/i18n/README.md`) until `npm test` passes.
 4. Build, check every page in all three languages, commit, push.
 
-The generators live with the session tooling, not in this repo; the rule
-that matters is in `AGENTS.md`: no Dubai real-estate figure is ever typed in
-by hand.
+The DLD generator lives in `tools/pix/`; the rule that matters is in
+`AGENTS.md`: no Dubai real-estate figure is ever typed in by hand.
 
 ## Vercel settings
 

@@ -31,6 +31,8 @@ describe("FelicityBot knowledge", () => {
 
   it("renders cleanly, in the same terms as the pages", () => {
     expect(KNOWLEDGE).not.toMatch(/\bundefined\b|\bNaN\b|\[object |: null\b/);
+    // A figure the register does not give (no median below five records) is left out, never quoted as "—".
+    expect(KNOWLEDGE).not.toMatch(/\b(median(?: [a-z/]+)*|price) —/);
     expect(KNOWLEDGE).not.toMatch(/\b1 (sales|contracts|tenancy contracts|units)\b/);
     expect(KNOWLEDGE).not.toMatch(/New launch — New launch/);
     for (const p of PROJECTS) {
