@@ -139,8 +139,10 @@ Both data files carry the date they were taken. To refresh:
    (glossary in `src/i18n/README.md`) until `npm test` passes.
 4. Build, check every page in all three languages, commit, push.
 
-The DLD generator lives in `tools/pix/`; the rule that matters is in
-`AGENTS.md`: no Dubai real-estate figure is ever typed in by hand.
+The Emaar generator (`build.py`, which also sets `SITE`) lives with the
+session tooling, not in this repo; the DLD generator lives in `tools/pix/`.
+The rule that matters is in `AGENTS.md`: no Dubai real-estate figure is ever
+typed in by hand.
 
 ## Vercel settings
 

@@ -56,15 +56,15 @@ describe("/llms.txt (the site described for AI assistants)", () => {
 
   it("states the snapshot's own 12-month figures, and no by-bedroom median from fewer than five registrations", () => {
     for (const s of TX.summary.sales) {
-      expect(text, s.basis).toContain(`${s.basis === "ready" ? "Ready" : "Off-plan"} apartments: ${num(s.count)} registered ${s.count === 1 ? "sale" : "sales"}, median ${num(s.medianPsf)} AED per sq ft, median price ${aed(s.medianPrice)}.`);
+      expect(text, s.basis).toContain(`${s.basis === "ready" ? "Ready" : "Off-plan"} apartments: ${num(s.count)} registered ${s.count === 1 ? "sale" : "sales"}${s.medianPsf != null ? `, median ${num(s.medianPsf)} AED per sq ft` : ""}${s.medianPrice != null ? `, median price ${aed(s.medianPrice)}` : ""}.`);
     }
     for (const r of TX.summary.rentalsByBedroom) {
       const quoted = text.includes(`${r.bedrooms}: ${num(r.count)} ${r.count === 1 ? "contract" : "contracts"}, median ${aed(r.medianRent)} a year`);
-      expect(quoted, `${r.bedrooms} (${r.count})`).toBe(r.count >= 5);
+      expect(quoted, `${r.bedrooms} (${r.count})`).toBe(r.count >= 5 && r.medianRent != null);
     }
     for (const s of TX.summary.salesByBedroom) {
       const quoted = text.includes(`${s.basis === "ready" ? "ready" : "off-plan"} ${num(s.count)} ${s.count === 1 ? "sale" : "sales"}, median ${aed(s.medianPrice)}`);
-      expect(quoted, `${s.basis} ${s.bedrooms} (${s.count})`).toBe(s.count >= 5);
+      expect(quoted, `${s.basis} ${s.bedrooms} (${s.count})`).toBe(s.count >= 5 && s.medianPrice != null);
     }
     // Every "AED …" amount in the market block is a median the snapshot holds.
     const from = lines.findIndex((l) => l.startsWith("**Registered apartment sales and rents"));
