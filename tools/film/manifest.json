@@ -1,0 +1,25 @@
+{
+ "about": "The home page film's clips (src/components/motion/ScrollFilm.tsx). Each is an AI visualisation of one of Emaar's own renders of Dubai Creek Harbour, already shown on this site: the render is the clip's first frame and the model adds a camera move only. Shown on the site with the render's Emaar credit and the label \"Emaar renders · AI visualisation\" while the clip plays. Made on 2026-12-18 with the owner's approval (quoted at 56.25 credits for the three).",
+ "tool": "Higgsfield, model kling4_0, image-to-video, 1080p, 5 s, 24 fps, 16:9 (121 frames each). Start image: the site's render, cropped to 16:9 around its centre (public/img/district/<n>-1600.webp).",
+ "checked": "Each clip compared frame by frame with its render on 2026-12-18 before use: no building added, removed or redesigned, no text or logo added (the sign on a tower's crown in creek-1 and creek-3 is in Emaar's render). What a camera move reveals that the render hides is the model's extension in the same style: in creek-1, more of the balcony tower behind the finned foreground tower; in creek-3, the island's towers seen from a slightly turned angle.",
+ "clips": {
+  "creek-1": {
+   "job": "efb36ac5-7722-4e55-8141-06a6d1d35b1e",
+   "from": "public/img/district/1-1600.webp — Creek Marina and the Creek Island towers with the Downtown skyline — render (Emaar)",
+   "prompt": "Slow, steady aerial drone glide forward over the marina toward the city skyline, with a very gentle descent. Camera movement only: every building, tower, boat, the water and the sky stay exactly as in the image, with the same shapes, windows and lights. The water ripples softly. Do not add, remove or change any building, person, text, logo or sign. Photorealistic, smooth, one continuous shot, no cuts.",
+   "tallFocus": 0.6
+  },
+  "creek-2": {
+   "job": "fef83e87-f6a2-4913-9373-e4ba0ca571c7",
+   "from": "public/img/district/8-1600.webp — Creek Beach and the marina from the air — render (Emaar)",
+   "prompt": "Slow, steady aerial drone drift forward over the turquoise lagoon, gently rising. Camera movement only: every building, rooftop, tree and boat stays exactly as in the image, with the same shapes and windows. The water ripples softly. Do not add, remove or change any building, person, text, logo or sign. Photorealistic, smooth, one continuous shot, no cuts.",
+   "tallFocus": 0.42
+  },
+  "creek-3": {
+   "job": "6b9f8df2-efaf-45c6-8c40-5d8dee460cfe",
+   "from": "public/img/district/7-1600.webp — Creek Island at night — aerial render (Emaar)",
+   "prompt": "Slow, steady aerial push-in toward the illuminated towers at night. Camera movement only: every building and light stays exactly as in the image, with the same shapes and windows. City lights stay steady and the reflections on the water shimmer softly. Do not add, remove or change any building, person, text, logo or sign. Photorealistic, smooth, one continuous shot, no cuts.",
+   "tallFocus": 0.42
+  }
+ }
+}

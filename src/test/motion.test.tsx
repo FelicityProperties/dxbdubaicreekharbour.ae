@@ -8,6 +8,9 @@ import { MOTION_RUNTIME } from "@/lib/motion";
 import { SplitText, splitWords } from "@/components/motion/SplitText";
 import { ScrollFilm, type FilmScene } from "@/components/motion/ScrollFilm";
 import { DISTRICT } from "@/data/projects";
+import filmData from "@/data/film.json";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 
 vi.mock("@/i18n/messages", async (orig) => ({ ...(await orig<object>()), useT: () => Object.assign((s: string) => s, { locale: "en" }) }));
 
@@ -70,7 +73,7 @@ describe("split text", () => {
 });
 
 describe("the home page's film", () => {
-  const img = (key: string) => DISTRICT.images[key]!;
+  const img = (key: keyof typeof DISTRICT.images) => DISTRICT.images[key];
   const scenes: FilmScene[] = [
     { id: "a", image: img("hero"), credit: "Credit A", title: "Line one,|line two.", emLast: true, lead: "Lead", actions: <a href="#projects">Go</a>, note: "Note" },
     { id: "b", image: img("creek-beach-aerial"), credit: "Credit B", title: "Second", length: 1.2, place: "bottom", actions: <a href="#x">Never shown</a> },
@@ -105,5 +108,49 @@ describe("the home page's film", () => {
     }
     // a scene's copy leaves before the next scene's picture has finished dissolving in
     for (let i = 0; i < secs.length - 1; i++) expect(v(secs[i]!, "--copy-out-b")).toBeLessThanOrEqual(v(secs[i + 1]!, "--media-in-b"));
+  });
+});
+
+describe("the film's clips (public/film/, scripts/film.mjs)", () => {
+  type Variant = { video: string; width: number; height: number; bytes: number; first: string; last: string };
+  type Clip = { fps: number; frames: number; wide: Variant; tall: Variant };
+  const clips = (filmData as { clips: Record<string, Clip> }).clips;
+  const manifest = JSON.parse(readFileSync(resolve("tools/film/manifest.json"), "utf8")) as { clips: Record<string, { job: string; from: string; prompt: string }> };
+  const onDisk = (url: string) => resolve("public", url.split("?")[0]!.replace(/^\//, ""));
+
+  it("lists only clips that are on disk, each recorded with its render, job and prompt, within the size budget", () => {
+    expect(Object.keys(clips).length).toBeGreaterThan(0);
+    for (const [id, c] of Object.entries(clips)) {
+      const m = manifest.clips[id];
+      expect(m, id).toBeDefined();
+      expect(m!.from, id).toMatch(/^public\/img\/district\/\d+-1600\.webp — .+\((Emaar)\)$/);
+      expect(m!.prompt, id).toMatch(/Camera movement only/);
+      for (const v of [c.wide, c.tall]) {
+        for (const f of [v.video, v.first, v.last]) expect(existsSync(onDisk(f)), f).toBe(true);
+        expect(statSync(onDisk(v.video)).size).toBe(v.bytes);
+        // the page downloads a scene's clip whole: keep each light enough for a phone
+        expect(v.bytes, `${id} ${v.video}`).toBeLessThan(v === c.tall ? 4.5e6 : 6.5e6);
+      }
+      expect(c.frames).toBeGreaterThan(24);
+    }
+  });
+
+  it("plays a scene's clip over its picture, with the AI label beside the render's credit only there", () => {
+    const id = Object.keys(clips)[0]!;
+    const scenes: FilmScene[] = [
+      { id: "a", image: DISTRICT.images["hero"], credit: "Credit A", title: "One", clip: id, clipLabel: "Emaar renders · AI visualisation" },
+      { id: "b", image: DISTRICT.images["creek-island"], credit: "Credit B", title: "Two", clipLabel: "Emaar renders · AI visualisation" },
+    ];
+    const { container } = render(<ScrollFilm scenes={scenes} />);
+    const [a, b] = [...container.querySelectorAll(".film-scene")];
+    expect(a!.hasAttribute("data-clip")).toBe(true);
+    expect(a!.querySelector("video.film-video")!.getAttribute("aria-hidden")).toBe("true");
+    expect(a!.querySelector(".film-clip-label")!.textContent).toBe("Emaar renders · AI visualisation");
+    // no clip, no video and no AI label: the picture is Emaar's render as it is
+    expect(b!.hasAttribute("data-clip")).toBe(false);
+    expect(b!.querySelector("video, .film-clip-label")).toBeNull();
+    // the picture stays in the page (it is the still without motion, and what shows until the clip is ready)
+    expect(a!.querySelector("img.hero-image")).not.toBeNull();
+    expect(Number(a!.getAttribute("data-to"))).toBeGreaterThan(Number(a!.getAttribute("data-from")));
   });
 });

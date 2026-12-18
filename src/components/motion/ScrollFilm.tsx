@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ProjectImage } from "@/data/projects";
+import { FILM_TALL, filmClip } from "@/data/film";
+import { FilmEngine } from "./FilmEngine";
 import { Picture } from "@/components/showcase/shared";
 import { SplitText } from "./SplitText";
 
@@ -19,6 +21,10 @@ export type FilmScene = {
   image: ProjectImage;
   /** The picture's credit, shown in the scene's corner (already translated; the picture's own alt text is its caption). */
   credit: string;
+  /** A clip in src/data/film.json (scripts/film.mjs) made from the picture: it plays with the scroll once loaded. */
+  clip?: string;
+  /** Shown beside the credit while the clip plays (already translated): it says the motion is an AI visualisation. */
+  clipLabel?: string;
   /** Screens of scrolling the scene lasts (default 1.4). */
   length?: number;
   /** The picture's focal point on narrow screens, where a landscape render is cropped (CSS object-position). */
@@ -52,6 +58,7 @@ export function ScrollFilm({ scenes }: { scenes: FilmScene[] }) {
   const total = +lengths.reduce((a, b) => a + b, 0).toFixed(3);
   const pct = (screens: number) => +((screens / total) * 100).toFixed(3);
   const x = DISSOLVE;
+  const clips = scenes.map((s) => filmClip(s.clip));
   let at = 0;
   return (
     <div className="film" style={{ "--film-len": total } as CSSProperties}>
@@ -84,9 +91,13 @@ export function ScrollFilm({ scenes }: { scenes: FilmScene[] }) {
               data-scene={first ? "first" : last ? "last" : "middle"}
               data-place={s.place ?? (first ? "middle" : "bottom")}
               data-align={s.align ?? "start"}
+              data-clip={clips[i] ? "" : undefined}
+              data-from={pct(start)}
+              data-to={pct(end)}
               style={vars}
             >
               <Picture img={s.image} className="hero-image" sizes="100vw" width={1600} priority={first} />
+              {clips[i] ? <video className="film-video" muted playsInline preload="none" disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden="true" /> : null}
               <div className="container hero-content film-copy">
                 <div className="film-copy-in">
                   {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
@@ -97,12 +108,18 @@ export function ScrollFilm({ scenes }: { scenes: FilmScene[] }) {
               </div>
               <div className="container hero-bottom">
                 {s.note ? <span>{s.note}</span> : null}
-                <span>{s.credit}</span>
+                <span>
+                  {s.credit}
+                  {clips[i] && s.clipLabel ? <span className="film-clip-label">{s.clipLabel}</span> : null}
+                </span>
               </div>
             </section>
           );
         })}
       </div>
+      {clips.some(Boolean) ? (
+        <FilmEngine tallQuery={FILM_TALL} clips={clips.map((c) => (c ? { fps: c.fps, frames: c.frames, wide: c.wide.video, tall: c.tall.video } : null))} />
+      ) : null}
     </div>
   );
 }

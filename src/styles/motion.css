@@ -151,6 +151,13 @@ html[data-motion] [data-reveal="lines"] [data-word] {
   }
 }
 
+/* A scene's clip (FilmEngine.tsx) and the label that says its motion is an AI visualisation: both only while the clip
+   plays. Until then, without motion, or if it fails, the scene shows its picture and the picture's credit alone. */
+.film-video,
+.film-scene .hero-bottom .film-clip-label {
+  display: none;
+}
+
 /* Cinematic mode: the film is a tall block whose stage stays pinned while it scrolls by (--film-len screens, plus the
    one the stage itself fills). The scenes are stacked on the stage; their windows are custom properties worked out in
    ScrollFilm.tsx, as percentages of the film's pinned stretch ("contain"). */
@@ -220,6 +227,30 @@ html[data-motion] [data-reveal="lines"] [data-word] {
       animation-timeline: --film;
       animation-range: contain calc(var(--copy-out-a) * 1%) contain calc(var(--copy-out-b) * 1%);
     }
+    html[data-motion] .film-scene > .film-video {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    html[data-motion] .film-scene[data-ready] > .film-video {
+      opacity: 1;
+    }
+    html[data-motion] .film-scene[data-ready] .hero-bottom .film-clip-label {
+      display: inline;
+    }
+    html[data-motion] .film-scene[data-ready] .hero-bottom .film-clip-label::before {
+      content: " · ";
+    }
+    /* The clip brings its own camera move: its picture waits still until the clip takes over. */
+    html[data-motion] .film-scene[data-clip] > .hero-image {
+      animation: none;
+    }
     /* A keyboard user who tabs into the hero's links while it is scrolled away sees them. */
     html[data-motion] .film-copy:focus-within {
       opacity: 1 !important;
@@ -233,6 +264,17 @@ html[data-motion] [data-reveal="lines"] [data-word] {
   @media (prefers-reduced-motion: no-preference) and (min-width: 641px) and (max-width: 1000px) {
     html[data-motion] .film-scene > .hero-bottom {
       padding-inline-start: 64px;
+    }
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+    /* Phones: the label on a line of its own, clear of the assistant's button in the corner. */
+    html[data-motion] .film-scene[data-ready] .hero-bottom .film-clip-label {
+      display: block;
+    }
+    html[data-motion] .film-scene[data-ready] .hero-bottom .film-clip-label::before {
+      content: none;
     }
   }
 }

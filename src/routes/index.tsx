@@ -41,14 +41,16 @@ function Home() {
   // Phones: the places swipe row can be scrolled from the keyboard. Its data-scroll-restoration-id lets the router put it
   // back where it was after a sheet closes (see ProjectCollection.tsx).
   const placeRow = usePhoneScrollRegion<HTMLDivElement>("district-h");
-  // The film that opens the page (src/components/motion/ScrollFilm.tsx): the hero, then two of Emaar's pictures of the
-  // district, each with lines the site already gives (the collection and the area page) and its own credit. Without
-  // motion only the hero shows, as it always has.
+  // The film that opens the page (src/components/motion/ScrollFilm.tsx): the hero, then two of Emaar's renders of the
+  // district, each with lines the site already gives (the collection and the area page) and its own credit. Each render
+  // also has a clip that plays with the scroll. Without motion only the hero shows, as it always has.
   const aerial = DISTRICT.images["creek-beach-aerial"];
-  const sunset = DISTRICT.images["viewing-point"];
+  const island = DISTRICT.images["creek-island"];
+  // Each scene's clip (public/film/, tools/film/manifest.json) is an AI visualisation of its render: a camera move only.
+  const aiLabel = t("Emaar renders · AI visualisation");
   const scenes: FilmScene[] = [
     ...(hero ? [{
-      id: "arrive", image: hero, credit: t(hero.caption), length: 1,
+      id: "arrive", image: hero, credit: t(hero.caption), length: 1, clip: "creek-1", clipLabel: aiLabel,
       note: t("Dubai Creek Harbour · {n} projects", { n: PROJECTS.length }),
       eyebrow: t("Dubai Creek Harbour · an independent broker's showcase"),
       title: t("Emaar's Dubai Creek Harbour projects,|side by side."), emLast: true,
@@ -56,12 +58,12 @@ function Home() {
       actions: <><Button asChild variant="brass"><Link to="/" hash="projects">{t("View projects")} <ArrowDown /></Link></Button><WhatsApp variant="heroOutline" /></>,
     }] : []),
     ...(aerial ? [{
-      id: "district", image: aerial, credit: t(aerial.caption), length: 1.2, place: "bottom" as const, focus: "42% center",
+      id: "district", image: aerial, credit: t(aerial.caption), length: 1.2, place: "bottom" as const, focus: "42% center", clip: "creek-2", clipLabel: aiLabel,
       title: t("The places that define it"),
       lead: t("Within Emaar's Dubai Creek Harbour master plan, between Downtown Dubai and Dubai International Airport."),
     }] : []),
-    ...(sunset ? [{
-      id: "water", image: sunset, credit: t(sunset.caption), length: 1, place: "bottom" as const, focus: "55% center",
+    ...(island ? [{
+      id: "water", image: island, credit: t(island.caption), length: 1, place: "bottom" as const, focus: "42% center", clip: "creek-3", clipLabel: aiLabel,
       title: t("Find your place by the water"),
       lead: t("New launches, ready homes and resale towers."),
     }] : []),

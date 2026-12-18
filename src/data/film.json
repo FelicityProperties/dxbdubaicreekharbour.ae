@@ -1,0 +1,68 @@
+{
+ "version": 1,
+ "clips": {
+  "creek-1": {
+   "fps": 24,
+   "frames": 121,
+   "duration": 5.042,
+   "wide": {
+    "video": "/film/creek-1/wide.mp4?v=ca47a27f35",
+    "width": 1600,
+    "height": 900,
+    "bytes": 5492543,
+    "first": "/film/creek-1/first-wide.webp?v=2385a8b874",
+    "last": "/film/creek-1/last-wide.webp?v=72720ddeef"
+   },
+   "tall": {
+    "video": "/film/creek-1/tall.mp4?v=4821892c02",
+    "width": 720,
+    "height": 1280,
+    "bytes": 2921122,
+    "first": "/film/creek-1/first-tall.webp?v=201fb81f1a",
+    "last": "/film/creek-1/last-tall.webp?v=b36731c951"
+   }
+  },
+  "creek-2": {
+   "fps": 24,
+   "frames": 121,
+   "duration": 5.042,
+   "wide": {
+    "video": "/film/creek-2/wide.mp4?v=7b0280b94d",
+    "width": 1600,
+    "height": 900,
+    "bytes": 5418382,
+    "first": "/film/creek-2/first-wide.webp?v=2cd43028a5",
+    "last": "/film/creek-2/last-wide.webp?v=f975bc708e"
+   },
+   "tall": {
+    "video": "/film/creek-2/tall.mp4?v=8048e9aee3",
+    "width": 720,
+    "height": 1280,
+    "bytes": 3047160,
+    "first": "/film/creek-2/first-tall.webp?v=7fe25a5928",
+    "last": "/film/creek-2/last-tall.webp?v=a6cfe52535"
+   }
+  },
+  "creek-3": {
+   "fps": 24,
+   "frames": 121,
+   "duration": 5.042,
+   "wide": {
+    "video": "/film/creek-3/wide.mp4?v=b00ff204ee",
+    "width": 1600,
+    "height": 900,
+    "bytes": 5910365,
+    "first": "/film/creek-3/first-wide.webp?v=fd324e75f3",
+    "last": "/film/creek-3/last-wide.webp?v=3527ea1d4a"
+   },
+   "tall": {
+    "video": "/film/creek-3/tall.mp4?v=8802843014",
+    "width": 720,
+    "height": 1280,
+    "bytes": 3833034,
+    "first": "/film/creek-3/first-tall.webp?v=5462f9516a",
+    "last": "/film/creek-3/last-tall.webp?v=08fc7af6b9"
+   }
+  }
+ }
+}
