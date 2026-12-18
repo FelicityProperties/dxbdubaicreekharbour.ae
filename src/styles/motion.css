@@ -247,9 +247,11 @@ html[data-motion] [data-reveal="lines"] [data-word] {
     html[data-motion] .film-scene[data-ready] .hero-bottom .film-clip-label::before {
       content: " · ";
     }
-    /* The clip brings its own camera move: its picture waits still until the clip takes over. */
+    /* The clip brings its own camera move: its picture waits still until the clip takes over. Smoothness (FilmEngine):
+       nothing is kept running or held in the graphics memory for a picture that never moves and that the clip covers. */
     html[data-motion] .film-scene[data-clip] > .hero-image {
       animation: none;
+      will-change: auto;
     }
     /* A keyboard user who tabs into the hero's links while it is scrolled away sees them. */
     html[data-motion] .film-copy:focus-within {
