@@ -16,6 +16,8 @@ import { dateLong } from "@/lib/format";
 import { gap, tFor, useT } from "@/i18n/messages";
 import { usePhoneScrollRegion } from "@/lib/phone";
 import { BusinessDistrict } from "@/components/showcase/BusinessDistrict";
+import { ScrollFilm, type FilmScene } from "@/components/motion/ScrollFilm";
+import { SplitText } from "@/components/motion/SplitText";
 
 export const Route = createFileRoute("/")({
   head: ({ match }) => {
@@ -29,12 +31,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-/** A heading with one line break: translations keep the "|" where the line may break; the hero sets its second line in italics. */
-function TwoLines({ text, em = false }: { text: string; em?: boolean }) {
-  const [a, b] = text.split("|");
-  return <>{a}{b !== undefined && <><br />{em ? <em>{b}</em> : b}</>}</>;
-}
-
 function Home() {
   const t = useT();
   const plans = PROJECTS.filter((p) => p.paymentPlan).sort((a, b) => handoverSortKey(a).localeCompare(handoverSortKey(b)));
@@ -45,29 +41,54 @@ function Home() {
   // Phones: the places swipe row can be scrolled from the keyboard. Its data-scroll-restoration-id lets the router put it
   // back where it was after a sheet closes (see ProjectCollection.tsx).
   const placeRow = usePhoneScrollRegion<HTMLDivElement>("district-h");
+  // The film that opens the page (src/components/motion/ScrollFilm.tsx): the hero, then two of Emaar's pictures of the
+  // district, each with lines the site already gives (the collection and the area page) and its own credit. Without
+  // motion only the hero shows, as it always has.
+  const aerial = DISTRICT.images["creek-beach-aerial"];
+  const sunset = DISTRICT.images["viewing-point"];
+  const scenes: FilmScene[] = [
+    ...(hero ? [{
+      id: "arrive", image: hero, credit: t(hero.caption), length: 1,
+      note: t("Dubai Creek Harbour · {n} projects", { n: PROJECTS.length }),
+      eyebrow: t("Dubai Creek Harbour · an independent broker's showcase"),
+      title: t("Emaar's Dubai Creek Harbour projects,|side by side."), emLast: true,
+      lead: t("{n} projects, with Emaar's published prices, payment plans and handover dates wherever Emaar publishes them — plus the sales and rents actually registered with the Dubai Land Department. Independent broker; ask anything on WhatsApp.", { n: PROJECTS.length }),
+      actions: <><Button asChild variant="brass"><Link to="/" hash="projects">{t("View projects")} <ArrowDown /></Link></Button><WhatsApp variant="heroOutline" /></>,
+    }] : []),
+    ...(aerial ? [{
+      id: "district", image: aerial, credit: t(aerial.caption), length: 1.2, place: "bottom" as const, focus: "42% center",
+      title: t("The places that define it"),
+      lead: t("Within Emaar's Dubai Creek Harbour master plan, between Downtown Dubai and Dubai International Airport."),
+    }] : []),
+    ...(sunset ? [{
+      id: "water", image: sunset, credit: t(sunset.caption), length: 1, place: "bottom" as const, focus: "55% center",
+      title: t("Find your place by the water"),
+      lead: t("New launches, ready homes and resale towers."),
+    }] : []),
+  ];
   return <main className="page-home">
-    <section className="hero">{hero && <Picture img={hero} className="hero-image" sizes="100vw" width={1600} priority />}<div className="container hero-content"><span className="eyebrow">{t("Dubai Creek Harbour · an independent broker's showcase")}</span><h1><TwoLines em text={t("Emaar's Dubai Creek Harbour projects,|side by side.")} /></h1><p className="hero-description">{t("{n} projects, with Emaar's published prices, payment plans and handover dates wherever Emaar publishes them — plus the sales and rents actually registered with the Dubai Land Department. Independent broker; ask anything on WhatsApp.", { n: PROJECTS.length })}</p><div className="hero-actions"><Button asChild variant="brass"><Link to="/" hash="projects">{t("View projects")} <ArrowDown /></Link></Button><WhatsApp variant="heroOutline" /></div></div><div className="container hero-bottom"><span>{t("Dubai Creek Harbour · {n} projects", { n: PROJECTS.length })}</span><span>{hero && t(hero.caption)}</span></div></section>
+    <ScrollFilm scenes={scenes} />
 
     <BusinessDistrict variant="home" />
 
     <AiViewings />
 
-    <section className="snapshot-section" aria-labelledby="snapshot-h"><div className="container"><div className="snapshot-head"><div><span className="eyebrow">{t("Registered with the Dubai Land Department")}</span><h2 id="snapshot-h">{t("The Creek Harbour market, 12 months to {date}", { date: dateLong(TX.window.to, t.locale) })}</h2></div><Link to="/market" className="teaser-link">{t("All market data")} <ArrowRight className="size-3.5" /></Link></div><MarketSnapshot /><SourceNote compact /><InvestorReports placement="home" /></div></section>
+    <section className="snapshot-section" aria-labelledby="snapshot-h"><div className="container"><div className="snapshot-head"><div><span className="eyebrow">{t("Registered with the Dubai Land Department")}</span><SplitText as="h2" id="snapshot-h" text={t("The Creek Harbour market, 12 months to {date}", { date: dateLong(TX.window.to, t.locale) })} reveal /></div><Link to="/market" className="teaser-link">{t("All market data")} <ArrowRight className="size-3.5" /></Link></div><MarketSnapshot /><SourceNote compact /><InvestorReports placement="home" /></div></section>
 
     <ProjectCollection shelf />
 
     <WhyCreekHarbour compact />
 
-    <section className="section plans-section" id="payment-plans"><div className="container plans-layout"><div><span className="eyebrow">{t("The path to your new home")}</span><h2><TwoLines text={t("Payment plans|at a glance")} /></h2><div className="plan-legend"><span><i className="legend-dot booking" />{t("Booking")}</span><span><i className="legend-dot construction" />{t("Construction")}</span><span><i className="legend-dot handover" />{t("Handover")}</span></div><p className="plan-context">{t("Emaar's published instalment schedules, summarised here as booking / construction / handover and shown in handover order. Each project page has the dated schedule as Emaar publishes it. For resale, confirm the seller's paid and remaining instalments.")}</p><Link to="/payment-plans" className="teaser-link mt-5">{t("Every schedule, instalment by instalment")} <ArrowRight className="size-3.5" /></Link></div><div>{plans.map((p) => <div key={p.slug}><div className="plan-row"><Link className="plan-row-name" to="/projects/$slug" params={{ slug: p.slug }}>{p.name}{p.construction === "completed" ? <span className="block text-[11px] font-sans text-muted-foreground mt-1">{t("Completed building")}</span> : p.handover && <span className="block text-[11px] font-sans text-muted-foreground mt-1">{t("Handover {date}", { date: dateLong(p.handover.text, t.locale) })}</span>}</Link>{p.paymentPlan && <PlanBar steps={p.paymentPlan.steps} />}</div></div>)}</div></div></section>
+    <section className="section plans-section" id="payment-plans"><div className="container plans-layout"><div><span className="eyebrow">{t("The path to your new home")}</span><SplitText as="h2" text={t("Payment plans|at a glance")} reveal /><div className="plan-legend"><span><i className="legend-dot booking" />{t("Booking")}</span><span><i className="legend-dot construction" />{t("Construction")}</span><span><i className="legend-dot handover" />{t("Handover")}</span></div><p className="plan-context">{t("Emaar's published instalment schedules, summarised here as booking / construction / handover and shown in handover order. Each project page has the dated schedule as Emaar publishes it. For resale, confirm the seller's paid and remaining instalments.")}</p><Link to="/payment-plans" className="teaser-link mt-5">{t("Every schedule, instalment by instalment")} <ArrowRight className="size-3.5" /></Link></div><div>{plans.map((p) => <div key={p.slug}><div className="plan-row"><Link className="plan-row-name" to="/projects/$slug" params={{ slug: p.slug }}>{p.name}{p.construction === "completed" ? <span className="block text-[11px] font-sans text-muted-foreground mt-1">{t("Completed building")}</span> : p.handover && <span className="block text-[11px] font-sans text-muted-foreground mt-1">{t("Handover {date}", { date: dateLong(p.handover.text, t.locale) })}</span>}</Link>{p.paymentPlan && <PlanBar steps={p.paymentPlan.steps} />}</div></div>)}</div></div></section>
 
-    <section className="section" id="market"><div className="container"><div className="section-heading"><div><span className="eyebrow">{t("What actually changed hands")}</span><h2>{t("Latest registered sales and rents")}</h2></div><p className="section-intro">{t("Ready homes, off-plan and tenancy contracts across Dubai Creek Harbour, straight from the Land Department register.")}</p></div><LatestTransactions initial={10} /><SourceNote compact /><Link to="/market" className="teaser-link">{t("Full market data: by bedroom, by building, all recent rows")} <ArrowRight className="size-3.5" /></Link></div></section>
+    <section className="section" id="market"><div className="container"><div className="section-heading"><div><span className="eyebrow">{t("What actually changed hands")}</span><SplitText as="h2" text={t("Latest registered sales and rents")} reveal /></div><p className="section-intro">{t("Ready homes, off-plan and tenancy contracts across Dubai Creek Harbour, straight from the Land Department register.")}</p></div><LatestTransactions initial={10} /><SourceNote compact /><Link to="/market" className="teaser-link">{t("Full market data: by bedroom, by building, all recent rows")} <ArrowRight className="size-3.5" /></Link></div></section>
 
-    <section className="section district-section" id="district"><div className="container"><div className="section-heading"><div><span className="eyebrow">{t("Beyond your front door")}</span><h2 id="district-h">{t("About Dubai Creek Harbour")}</h2></div><p className="section-intro">{t(DISTRICT.intro)}</p></div><div ref={placeRow} data-scroll-restoration-id="district-row" className="place-grid app-shelf">{places.map((place) => { const img = districtImage(place.image); return <article className="place-card" key={place.title}>{img && <Picture img={img} sizes="(max-width: 640px) 82vw, (max-width: 1000px) 50vw, 33vw" />}<div className="place-body"><h3>{t(place.title)}</h3><p>{t(place.body)}</p></div></article>; })}</div><div className="stat-strip mt-6">{DISTRICT.stats.map((s) => <div className="stat" key={s.label}><p className="stat-value">{t(s.value)}</p><p className="stat-label">{t(s.label)}</p></div>)}<div className="stat"><p className="stat-value">{t("{n} min", { n: downtown })}</p><p className="stat-label">{t("to Downtown Dubai by car")}</p><p className="stat-note">{t("{n} min to DXB airport", { n: airport })}</p></div></div><p className="source-note">{t(DISTRICT.statsNote)}{gap(t)}{t(DISTRICT.driveTimesNote)}</p><Link to="/area" className="teaser-link">{t("The three quarters, every landmark, drive times and the metro")} <ArrowRight className="size-3.5" /></Link></div></section>
+    <section className="section district-section" id="district"><div className="container"><div className="section-heading"><div><span className="eyebrow">{t("Beyond your front door")}</span><SplitText as="h2" id="district-h" text={t("About Dubai Creek Harbour")} reveal /></div><p className="section-intro">{t(DISTRICT.intro)}</p></div><div ref={placeRow} data-scroll-restoration-id="district-row" data-reveal="stagger" data-reveal-fx="card" className="place-grid app-shelf">{places.map((place) => { const img = districtImage(place.image); return <article className="place-card" key={place.title}>{img && <Picture img={img} sizes="(max-width: 640px) 82vw, (max-width: 1000px) 50vw, 33vw" />}<div className="place-body"><h3>{t(place.title)}</h3><p>{t(place.body)}</p></div></article>; })}</div><div className="stat-strip mt-6">{DISTRICT.stats.map((s) => <div className="stat" key={s.label}><p className="stat-value">{t(s.value)}</p><p className="stat-label">{t(s.label)}</p></div>)}<div className="stat"><p className="stat-value">{t("{n} min", { n: downtown })}</p><p className="stat-label">{t("to Downtown Dubai by car")}</p><p className="stat-note">{t("{n} min to DXB airport", { n: airport })}</p></div></div><p className="source-note">{t(DISTRICT.statsNote)}{gap(t)}{t(DISTRICT.driveTimesNote)}</p><Link to="/area" className="teaser-link">{t("The three quarters, every landmark, drive times and the metro")} <ArrowRight className="size-3.5" /></Link></div></section>
 
-    <section className="section guide-teaser" id="guide"><div className="container two-col"><div><span className="eyebrow">{t("How buying works")}</span><h2><TwoLines text={t("From reservation|to title deed")} /></h2><p className="district-intro">{t("Reserve a unit, pay the down payment into escrow, sign Emaar's sale agreement, register with the Land Department, then handover and your electronic title deed. Non-residents buy with a passport. Our step-by-step guide uses Emaar's published terms.")}</p><Link to="/guide" className="teaser-link">{t("Read the buying guide")} <ArrowRight className="size-3.5" /></Link></div><div className="costs-box"><h3>{t(COSTS.title)}</h3><p className="block-note">{t(COSTS.note)}</p>{COSTS.items.slice(0, 4).map((c) => <div className="cost-row" key={c.label}><span>{t(c.label)}</span><span className="cost-value">{t(c.value)}</span></div>)}<Link to="/guide" hash="costs" className="teaser-link">{t("All costs, with Emaar's sources")} <ArrowRight className="size-3.5" /></Link></div></div></section>
+    <section className="section guide-teaser" id="guide"><div className="container two-col"><div><span className="eyebrow">{t("How buying works")}</span><SplitText as="h2" text={t("From reservation|to title deed")} reveal /><p className="district-intro">{t("Reserve a unit, pay the down payment into escrow, sign Emaar's sale agreement, register with the Land Department, then handover and your electronic title deed. Non-residents buy with a passport. Our step-by-step guide uses Emaar's published terms.")}</p><Link to="/guide" className="teaser-link">{t("Read the buying guide")} <ArrowRight className="size-3.5" /></Link></div><div className="costs-box"><h3>{t(COSTS.title)}</h3><p className="block-note">{t(COSTS.note)}</p>{COSTS.items.slice(0, 4).map((c) => <div className="cost-row" key={c.label}><span>{t(c.label)}</span><span className="cost-value">{t(c.value)}</span></div>)}<Link to="/guide" hash="costs" className="teaser-link">{t("All costs, with Emaar's sources")} <ArrowRight className="size-3.5" /></Link></div></div></section>
 
     <EnquirySection />
-    <section className="section faq-section" id="faq"><div className="container faq-layout"><div><span className="eyebrow">{t("Good questions. Clear answers.")}</span><h2><TwoLines text={t("Before you|make your move")} /></h2><Link to="/guide" hash="faq" className="teaser-link">{t("All questions")} <ArrowRight className="size-3.5" /></Link></div><div>{FAQ.slice(0, 6).map((item) => <details key={item.q} className="faq-item"><summary>{t(item.q)}<Plus /></summary><p>{t(item.a)}</p></details>)}</div></div></section>
+    <section className="section faq-section" id="faq"><div className="container faq-layout"><div><span className="eyebrow">{t("Good questions. Clear answers.")}</span><SplitText as="h2" text={t("Before you|make your move")} reveal /><Link to="/guide" hash="faq" className="teaser-link">{t("All questions")} <ArrowRight className="size-3.5" /></Link></div><div data-reveal="stagger">{FAQ.slice(0, 6).map((item) => <details key={item.q} className="faq-item"><summary>{t(item.q)}<Plus /></summary><p>{t(item.a)}</p></details>)}</div></div></section>
     <CtaBand />
   </main>;
 }

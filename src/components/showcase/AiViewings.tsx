@@ -7,6 +7,7 @@
  * viewings sit in one swipe row, and only one plays at a time: the one that
  * last came into view or was tapped.
  */
+import { SplitText } from "@/components/motion/SplitText";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
@@ -171,12 +172,12 @@ export function AiViewings({ viewings = AI_VIEWINGS }: { viewings?: AiViewing[] 
         <div className="section-heading">
           <div>
             <span className="eyebrow">{t("AI viewings")}</span>
-            <h2 id="aiv-h">{t(HEADING)}</h2>
+            <SplitText as="h2" id="aiv-h" text={t(HEADING)} reveal />
           </div>
           <p className="section-intro">{t(SUB)}</p>
         </div>
         {/* The restoration id lets the router put the row back where it was after a sheet closes (ProjectCollection.tsx). */}
-        <div className="aiv-grid app-shelf" data-count={viewings.length} data-scroll-restoration-id="aiv-row">
+        <div data-reveal="stagger" data-reveal-fx="card" className="aiv-grid app-shelf" data-count={viewings.length} data-scroll-restoration-id="aiv-row">
           {viewings.map((v) => (
             <ViewingCard key={v.slug} viewing={v} linkProject />
           ))}

@@ -1,0 +1,407 @@
+/*
+ * The site's motion, ported from dubaihomevaluation.com (src/components/motion/motion.css and film.css) and fitted to this
+ * site's brand: navy, brass and the light header. Linked from the root route head after styles.css and phone.css.
+ *
+ * Three engines, one rule: nothing here hides content that has no way back to visible.
+ * - Reveals on entering the screen: the inline runtime (src/lib/motion.ts) plays Web Animations on [data-reveal]
+ *   elements. The hidden "from" state is a paused animation, never a CSS rule, so without JS, before the runtime runs,
+ *   in print and under reduced motion every element simply shows.
+ * - Scroll-linked effects (the glass header, the progress line, the home page's film): CSS scroll-driven animations,
+ *   run by the browser's compositor, under @supports and html[data-motion] (set by the runtime when motion is allowed).
+ * - The headline's arrival on load: plain CSS animations that start visible-ish (never opacity 0 on the headline).
+ *
+ * Only transform (translate / scale), opacity, clip-path and visibility are animated. Phones keep their own app bar
+ * (phone.css); the glass header is for wider screens, which have no bar of their own.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The header's height on tablets and computers, and the share of it the glass header loses once the page scrolls
+     (drawn, not laid out: nothing below moves). */
+  --hdr-h: 90px;
+  --hdr-shrink: 0.2;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Split text (SplitText.tsx): every word is a box that can move; the spaces stay text, so lines break as before.
+ * ------------------------------------------------------------------------------------------------------------------ */
+[data-word],
+[data-word] > span {
+  display: inline-block;
+}
+/* The mask a line slides up behind (only while motion is on; generous, so accents, italics and descenders are never cut). */
+html[data-motion] [data-reveal="lines"] [data-word] {
+  clip-path: inset(-0.45em -0.2em -0.35em -0.2em);
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * The film (ScrollFilm.tsx). Every scene carries the hero's classes, so the first scene is the hero exactly as it was:
+ * without motion it is all there is (the later scenes repeat lines the page and the area page already give).
+ * ------------------------------------------------------------------------------------------------------------------ */
+.film {
+  position: relative;
+  isolation: isolate;
+  background: var(--primary);
+}
+.film-scene:not([data-scene="first"]) {
+  display: none;
+}
+.film-scene h2 {
+  font-size: 56px;
+  line-height: 1.04;
+  max-width: 640px;
+  color: var(--primary-foreground);
+}
+.film-scene h2 em {
+  color: var(--primary-foreground);
+  font-weight: 400;
+}
+@media (max-width: 1000px) {
+  .film-scene h2 {
+    font-size: 46px;
+    max-width: 520px;
+  }
+}
+@media (max-width: 640px) {
+  .film-scene h2 {
+    font-size: 34px;
+    line-height: 1.06;
+    max-width: none;
+  }
+}
+
+/* The headline arrives word by word, the rest of the copy after it (time-based, from the first paint). */
+@keyframes film-word {
+  from {
+    opacity: 0.1;
+    translate: 0 0.42em;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes film-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] .film-title [data-word] > span {
+    animation: film-word 1.1s var(--ease-out) both;
+    animation-delay: calc(90ms + var(--i, 0) * 70ms);
+  }
+  html[data-motion] .film-scene[data-scene="first"] .film-copy-in > .eyebrow {
+    animation: film-rise 0.9s var(--ease-out) both;
+  }
+  html[data-motion] .film-scene[data-scene="first"] .film-copy-in > .hero-description {
+    animation: film-rise 1s var(--ease-out) 0.55s both;
+  }
+  html[data-motion] .film-scene[data-scene="first"] .film-copy-in > .hero-actions {
+    animation: film-rise 1s var(--ease-out) 0.7s both;
+  }
+}
+
+@keyframes film-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes film-push {
+  from {
+    scale: 1.02;
+    translate: 0 0;
+  }
+  to {
+    scale: 1.15;
+    translate: 0 -2.5%;
+  }
+}
+@keyframes film-copy-in {
+  from {
+    opacity: 0;
+    translate: 0 2.25rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* Gone at the end: its links can then be neither clicked nor tabbed to while another scene shows. */
+@keyframes film-copy-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  99% {
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -2.25rem;
+    visibility: hidden;
+  }
+}
+
+/* Cinematic mode: the film is a tall block whose stage stays pinned while it scrolls by (--film-len screens, plus the
+   one the stage itself fills). The scenes are stacked on the stage; their windows are custom properties worked out in
+   ScrollFilm.tsx, as percentages of the film's pinned stretch ("contain"). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion] .film {
+      --film-pace: 1;
+      height: calc((var(--film-len) * var(--film-pace) + 1) * 100svh);
+      view-timeline: --film block;
+      /* Under the header, which is glass by the time the film moves. */
+      margin-top: calc(var(--hdr-h) * -1);
+    }
+    html[data-motion] .film-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    /* Each scene is a layer of its own: nothing of a scene (its copy, its corner line) shows through the ones above. */
+    html[data-motion] .film-scene {
+      display: flex;
+      position: absolute;
+      inset: 0;
+      isolation: isolate;
+      height: auto;
+      min-height: 0;
+      padding-top: var(--hdr-h);
+    }
+    html[data-motion] .film-scene[data-place="bottom"] {
+      align-items: flex-end;
+    }
+    html[data-motion] .film-scene[data-place="bottom"] .hero-content {
+      padding-bottom: 96px;
+    }
+    html[data-motion] .film-scene[data-place="bottom"]::after {
+      background:
+        linear-gradient(0deg, oklch(0.194 0.026 245 / 0.86), oklch(0.194 0.026 245 / 0.5) 34%, transparent 68%),
+        linear-gradient(90deg, oklch(0.194 0.026 245 / 0.42), transparent 62%);
+    }
+    html[dir="rtl"][data-motion] .film-scene[data-place="bottom"]::after {
+      background:
+        linear-gradient(0deg, oklch(0.194 0.026 245 / 0.86), oklch(0.194 0.026 245 / 0.5) 34%, transparent 68%),
+        linear-gradient(270deg, oklch(0.194 0.026 245 / 0.42), transparent 62%);
+    }
+    /* A later scene dissolves in over the one before; it has no links, so it never takes a click meant for the hero. */
+    html[data-motion] .film-scene:not([data-scene="first"]) {
+      opacity: 0;
+      pointer-events: none;
+      animation: film-in linear both;
+      animation-timeline: --film;
+      animation-range: contain calc(var(--media-in-a) * 1%) contain calc(var(--media-in-b) * 1%);
+    }
+    html[data-motion] .film-scene > .hero-image {
+      transform-origin: 50% 62%;
+      will-change: transform;
+      animation: film-push linear both;
+      animation-timeline: --film;
+      animation-range: contain calc(var(--push-a) * 1%) contain calc(var(--push-b) * 1%);
+    }
+    html[data-motion] .film-scene:not([data-scene="first"]) .film-copy-in {
+      animation: film-copy-in linear both;
+      animation-timeline: --film;
+      animation-range: contain calc(var(--copy-in-a) * 1%) contain calc(var(--copy-in-b) * 1%);
+    }
+    html[data-motion] .film-scene:not([data-scene="last"]) .film-copy {
+      animation: film-copy-out linear both;
+      animation-timeline: --film;
+      animation-range: contain calc(var(--copy-out-a) * 1%) contain calc(var(--copy-out-b) * 1%);
+    }
+    /* A keyboard user who tabs into the hero's links while it is scrolled away sees them. */
+    html[data-motion] .film-copy:focus-within {
+      opacity: 1 !important;
+      translate: none !important;
+      visibility: visible !important;
+    }
+  }
+}
+/* Tablets: each picture's credit keeps clear of the floating e-mail button in the bottom corner. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 641px) and (max-width: 1000px) {
+    html[data-motion] .film-scene > .hero-bottom {
+      padding-inline-start: 64px;
+    }
+  }
+}
+@media (max-width: 640px) {
+  .film-scene > .hero-image {
+    object-position: var(--focus, 60% center);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+    /* Phones: under the glass app bar, above the tab bar, and a little quicker to scroll through. */
+    html[data-motion] .film {
+      --film-pace: 0.85;
+      margin-top: calc((var(--app-bar-h) + env(safe-area-inset-top)) * -1);
+    }
+    html[data-motion] .film-scene {
+      padding-top: calc(var(--app-bar-h) + env(safe-area-inset-top));
+      padding-bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom));
+    }
+    html[data-motion] .film-scene[data-place="bottom"] .hero-content {
+      padding-bottom: 16px;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * The glass header (tablets and computers) and the progress line under it. At the top of the page the header is as it
+ * always was; once the page scrolls it turns to frosted glass and draws shorter (scaled, so nothing below moves), and
+ * its row rises to stay centred. It stays on screen only where the browser can run this (scroll-driven animations).
+ * ------------------------------------------------------------------------------------------------------------------ */
+@keyframes hdr-shrink {
+  to {
+    scale: 1 calc(1 - var(--hdr-shrink));
+  }
+}
+@keyframes hdr-lift {
+  to {
+    translate: 0 calc(var(--hdr-h) * var(--hdr-shrink) * -0.5);
+  }
+}
+@keyframes hdr-to-0 {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hdr-to-1 {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes progress {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes progress-shift {
+  to {
+    translate: 0 calc(var(--hdr-h) * var(--hdr-shrink) * -1);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 641px) {
+    html[data-motion] .site-header {
+      position: sticky;
+      top: 0;
+      background-color: transparent;
+      border-bottom-color: transparent;
+    }
+    html[data-motion] .site-header::before,
+    html[data-motion] .site-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      transform-origin: 50% 0;
+    }
+    /* Longhands: a shorthand with two names gets expanded with a 0s duration, which ends a scroll timeline at once. */
+    html[data-motion] .site-header::before {
+      background-color: var(--background);
+      box-shadow: inset 0 -1px 0 var(--border);
+      animation-name: hdr-shrink, hdr-to-0;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+    html[data-motion] .site-header::after {
+      opacity: 0;
+      background-color: oklch(1 0 0 / 0.74);
+      -webkit-backdrop-filter: saturate(1.6) blur(18px);
+      backdrop-filter: saturate(1.6) blur(18px);
+      box-shadow:
+        inset 0 -1px 0 oklch(0.88 0.012 83 / 0.7),
+        0 14px 32px -22px oklch(0.194 0.026 245 / 0.45);
+      animation-name: hdr-shrink, hdr-to-1;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+    html[data-motion] .site-header > .header-inner {
+      animation: hdr-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+    /* A jump to a heading (#faq, #projects) stops below the glass header, and the legal pages' contents stay under it. */
+    html[data-motion] {
+      scroll-padding-top: calc(var(--hdr-h) * (1 - var(--hdr-shrink)) + 16px);
+    }
+    html[data-motion] .legal-toc {
+      top: calc(var(--hdr-h) * (1 - var(--hdr-shrink)) + 24px);
+    }
+  }
+}
+
+/* The thin brass line that fills as the page is read (decorative). Under the header where the header stays on screen
+   (phones, and the glass header); at the top of the screen otherwise. */
+.dxbch-progress {
+  display: none;
+}
+html[data-motion] .dxbch-progress {
+  display: block;
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 25;
+  height: 2px;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  scale: 0 1;
+  background: linear-gradient(90deg, oklch(0.659 0.082 77 / 0.45), var(--brass) 45%, oklch(0.84 0.07 82));
+}
+html[dir="rtl"][data-motion] .dxbch-progress {
+  transform-origin: 100% 50%;
+  background: linear-gradient(270deg, oklch(0.659 0.082 77 / 0.45), var(--brass) 45%, oklch(0.84 0.07 82));
+}
+@media (max-width: 640px) {
+  html[data-motion] .dxbch-progress {
+    top: calc(var(--app-bar-h) + env(safe-area-inset-top) - 2px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion] .dxbch-progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 641px) {
+    html[data-motion] .dxbch-progress {
+      top: calc(var(--hdr-h) - 2px);
+      animation-name: progress, progress-shift;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: normal, 0 120px;
+    }
+  }
+}
+@media print {
+  .dxbch-progress {
+    display: none !important;
+  }
+}

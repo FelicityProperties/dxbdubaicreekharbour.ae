@@ -11,8 +11,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import phoneCss from "../styles/phone.css?url";
+import motionCss from "../styles/motion.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SELF_REPAIR_SCRIPT } from "../lib/self-repair";
+import { MOTION_RUNTIME } from "../lib/motion";
 import { Header, Footer, MobileBar, PageNotFound } from "@/components/showcase/shared";
 import { SITE } from "@/data/projects";
 import { FelicityBot } from "@/components/felicitybot/FelicityBot";
@@ -87,6 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       // The phone app layer: render-blocking on phones only; tablets and computers fetch it without waiting for it.
       { rel: "stylesheet", href: phoneCss, media: "(max-width: 640px)" },
+      // Motion (src/styles/motion.css): the glass header, the progress line, reveals and the home page's film.
+      { rel: "stylesheet", href: motionCss },
       { rel: "icon", href: "/favicon.ico?v=dhow", sizes: "32x32" },
       { rel: "icon", href: "/favicon.svg?v=dhow", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=dhow" },
@@ -99,6 +103,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     // Installable on phones: the service worker caches images and build assets; pages always come from the network first.
     scripts: [
+      // The motion runtime (src/lib/motion.ts): before the first paint and before hydration it marks html[data-motion]
+      // when motion is allowed, and it plays the reveals. Nothing is hidden without it.
+      { children: MOTION_RUNTIME },
       // updateViaCache "none": the browser always checks for a new sw.js, so a fix to it reaches every visitor on their next visit.
       { children: "if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(function(){})})}" },
       // Self-repair: if a build file fails to load (a bad saved copy) or the design is missing, fetch the page's build
@@ -134,6 +141,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Header />
+      {/* The brass line that fills as the page is read (src/styles/motion.css; decorative). */}
+      <div id="dxbch-progress" className="dxbch-progress" aria-hidden="true" />
       <Outlet />
       <Footer />
       <MobileBar />
