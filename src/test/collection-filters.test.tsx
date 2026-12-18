@@ -58,6 +58,23 @@ describe("The project collection's filters", () => {
     expect(cards(container)).toHaveLength(PROJECTS.length);
   });
 
+  it("prepares a shortlist with the selected criteria and leaves private or campaign parameters behind", async () => {
+    const { container } = openAt("/projects?beds=2&budget=2-3&status=Ready&utm_source=instagram&extra=private");
+    const link = await screen.findByRole("link", { name: "Get matches on WhatsApp" });
+    const url = new URL(link.getAttribute("href")!);
+    expect(url.hostname).toBe("wa.me");
+    const text = url.searchParams.get("text")!;
+    expect(text).toContain("Creek Harbour");
+    expect(text).toContain("AED 2–3M");
+    expect(text).toContain("Ready · resale");
+    expect(text).toContain("Bedrooms: 2");
+    expect(text).not.toMatch(/private|instagram|utm_source/);
+    fireEvent.click(within(container.querySelector<HTMLElement>(".filters")!).getByRole("button", { name: "Any budget" }));
+    expect(new URL(link.getAttribute("href")!).searchParams.get("text")).not.toContain("AED");
+    fireEvent.click(screen.getByRole("button", { name: "clear filters" }));
+    expect(screen.queryByRole("link", { name: "Get matches on WhatsApp" })).toBeNull();
+  });
+
   it("ignore what an address names wrongly", async () => {
     const { container } = openAt("/projects?status=Sold&beds=9&budget=__proto__");
     await waitFor(() => expect(cards(container)).toHaveLength(PROJECTS.length));

@@ -526,5 +526,11 @@
  "{window}: {sales} registered market sale and {rentals} registered tenancy contracts across {name}'s towers.": "خلال {window}، بلغ عدد المبيعات المسجّلة في السوق {sales}، وعدد عقود الإيجار المسجّلة {rentals}، في أبراج {name}.",
  "{window}: {sales} registered market sales and no registered tenancy contracts across {name}'s towers.": "خلال {window}، سُجّلت في أبراج {name} مبيعات في السوق عددها {sales}، ولم تُسجَّل فيها أي عقود إيجار.",
  "{window}: {sales} registered market sales and {rentals} registered tenancy contract across {name}'s towers.": "خلال {window}، سُجّلت في أبراج {name} مبيعات في السوق عددها {sales}، وبلغ عدد عقود الإيجار المسجّلة فيها {rentals}.",
- "{window}: {sales} registered market sales and {rentals} registered tenancy contracts across {name}'s towers.": "خلال {window}، سُجّلت في أبراج {name} مبيعات في السوق عددها {sales}، وعقود إيجار عددها {rentals}."
+ "{window}: {sales} registered market sales and {rentals} registered tenancy contracts across {name}'s towers.": "خلال {window}، سُجّلت في أبراج {name} مبيعات في السوق عددها {sales}، وعقود إيجار عددها {rentals}.",
+ "Dubai investor reports": "تقارير للمستثمرين في دبي",
+ "Compare Creek Harbour with the wider Dubai market using Felicity Cockpit’s daily brief and monthly investor memo.": "قارن مرسى خور دبي بسوق دبي الأوسع من خلال الموجز اليومي ومذكرة المستثمرين الشهرية من Felicity Cockpit.",
+ "See paid plans": "عرض الباقات المدفوعة",
+ "Ask our team which homes match your filters today.": "اسأل فريقنا عن العقارات المتاحة اليوم وفق معايير بحثك.",
+ "Get matches on WhatsApp": "اطلب خيارات عبر واتساب",
+ "Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}": "مرحباً فيليسيتي، أرجو إرسال العقارات المتاحة في مرسى خور دبي والمطابقة للمعايير التالية مع الأسعار وشروط الدفع.\n{filters}"
 }

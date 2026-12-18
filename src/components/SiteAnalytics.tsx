@@ -58,6 +58,7 @@ function waPlace(a: Element, page: string): WaPlace {
   if (inside("#enquire")) return "enquiry";
   if (inside("[class*='aiv-']")) return "viewing";
   if (inside(".business-district")) return "offices";
+  if (inside(".shortlist-request")) return "shortlist";
   if (inside(".cta-band")) return "band";
   if (inside(".project-card, .project-table")) return "card";
   if (/^\/projects\/[^/]+$/.test(page)) return "project";

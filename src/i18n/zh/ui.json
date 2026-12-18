@@ -526,5 +526,11 @@
  "{window}: {sales} registered market sale and {rentals} registered tenancy contracts across {name}'s towers.": "{window}：{name}各楼栋共有{sales}宗已登记的市场成交和{rentals}份已登记租约。",
  "{window}: {sales} registered market sales and no registered tenancy contracts across {name}'s towers.": "{window}：{name}各楼栋共有{sales}宗已登记的市场成交，无已登记租约。",
  "{window}: {sales} registered market sales and {rentals} registered tenancy contract across {name}'s towers.": "{window}：{name}各楼栋共有{sales}宗已登记的市场成交和{rentals}份已登记租约。",
- "{window}: {sales} registered market sales and {rentals} registered tenancy contracts across {name}'s towers.": "{window}：{name}各楼栋共有{sales}宗已登记的市场成交和{rentals}份已登记租约。"
+ "{window}: {sales} registered market sales and {rentals} registered tenancy contracts across {name}'s towers.": "{window}：{name}各楼栋共有{sales}宗已登记的市场成交和{rentals}份已登记租约。",
+ "Dubai investor reports": "迪拜投资者报告",
+ "Compare Creek Harbour with the wider Dubai market using Felicity Cockpit’s daily brief and monthly investor memo.": "借助 Felicity Cockpit 的每日简报和每月投资者报告，对比迪拜溪港与迪拜整体市场的表现。",
+ "See paid plans": "查看付费方案",
+ "Ask our team which homes match your filters today.": "咨询团队，了解目前有哪些房源符合您的筛选条件。",
+ "Get matches on WhatsApp": "通过 WhatsApp 获取匹配房源",
+ "Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}": "您好，Felicity，请按以下筛选条件发来迪拜溪港目前在售的房源、价格和付款条件。\n{filters}"
 }

@@ -5,6 +5,7 @@ import { PROJECTS, DISTRICT, SITE, type Project } from "@/data/projects";
 import { salesFor, rentalsFor, salesCount12m, rentalsCount12m, windowLabel } from "@/data/transactions";
 import { ProjectCard, StatusBadge, WhatsApp, PlanBar, CtaBand, ProjectNotFound, projectMessage, priceSummary, handoverText, noPlanText, bedroomsLabel, waMessage, SourceCredit, ShareButton, brandText } from "@/components/showcase/shared";
 import { ProjectGallery } from "@/components/showcase/ProjectGallery";
+import { InvestorReports } from "@/components/market/InvestorReports";
 import { EnquirySection } from "@/components/enquiry/EnquirySection";
 import { ProjectViewing } from "@/components/showcase/AiViewings";
 import { aiViewingFor, videoObjectNode } from "@/data/ai-viewings";
@@ -91,7 +92,7 @@ function ProjectPage() {
         <ByBuildingTables slug={project.slug} />
         {sales.length > 0 && <div className="market-block mt-8"><h3>{t("Latest registered sales")}</h3><p className="block-note">{t("The most recent rows in the snapshot.")}{gap(t)}{t(kindHelp)}</p><SalesTable rows={sales} initial={10} /></div>}
         {rentals.length > 0 && <div className="market-block mt-8"><h3>{t("Latest tenancy contracts")}</h3><p className="block-note">{t("Registered Ejari contracts; \"New\" is a new tenancy, \"Renewal\" a renewed one.")}</p><RentalsTable rows={rentals} initial={10} /></div>}
-        <SourceNote compact /></section>
+        <SourceNote compact /><InvestorReports placement="project" /></section>
 
       <section className="detail-section" id="location"><h2>{t("Location")}</h2>{hood && project.district ? <p>{t("{place}: {text}", { place: t(project.district), text: t(hood.body) })}</p> : project.isNewLaunch ? <p>{t("Emaar places {name} opposite the district's retail and entertainment hub, beside the canal and the future Blue Line metro station.", { name })}</p> : <p>{t("Within Emaar's Dubai Creek Harbour master plan, between Downtown Dubai and Dubai International Airport.")}</p>}{project.nearby && <div className="nearby-list">{project.nearby.map((n) => <span className="chip" key={n}>{t(n)}</span>)}</div>}<div className="inline-links">{project.lat && project.lng && <a className="map-link" href={`https://www.google.com/maps/search/?api=1&query=${project.lat},${project.lng}`} target="_blank" rel="noopener noreferrer"><MapPin className="size-3.5" />{t("Open in Google Maps (Emaar's map pin)")}</a>}<Link to="/area"><ExternalLink className="size-3.5" />{t("About the area")}</Link></div></section>
 

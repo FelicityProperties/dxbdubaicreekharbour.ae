@@ -25,6 +25,7 @@ export const WA_PLACES = {
   bar: "Phone bottom bar",
   menu: "Menu",
   footer: "Footer",
+  shortlist: "Filtered shortlist",
   card: "Project card",
   project: "Project page",
   plans: "Payment plans",

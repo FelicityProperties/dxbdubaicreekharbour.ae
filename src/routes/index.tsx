@@ -8,6 +8,7 @@ import { WhatsApp, PlanBar, CtaBand, ArrowDown, Picture, handoverSortKey } from 
 import { descriptionMax, fitDescription, ldScript, organizationNode, pageHead, websiteNode } from "@/lib/seo";
 import { MarketSnapshot, LatestTransactions, SourceNote } from "@/components/market/Market";
 import { WhyCreekHarbour } from "@/components/showcase/Benefits";
+import { InvestorReports } from "@/components/market/InvestorReports";
 import { EnquirySection } from "@/components/enquiry/EnquirySection";
 import { AiViewings } from "@/components/showcase/AiViewings";
 import { AI_VIEWINGS, videoObjectNode } from "@/data/ai-viewings";
@@ -51,7 +52,7 @@ function Home() {
 
     <AiViewings />
 
-    <section className="snapshot-section" aria-labelledby="snapshot-h"><div className="container"><div className="snapshot-head"><div><span className="eyebrow">{t("Registered with the Dubai Land Department")}</span><h2 id="snapshot-h">{t("The Creek Harbour market, 12 months to {date}", { date: dateLong(TX.window.to, t.locale) })}</h2></div><Link to="/market" className="teaser-link">{t("All market data")} <ArrowRight className="size-3.5" /></Link></div><MarketSnapshot /><SourceNote compact /></div></section>
+    <section className="snapshot-section" aria-labelledby="snapshot-h"><div className="container"><div className="snapshot-head"><div><span className="eyebrow">{t("Registered with the Dubai Land Department")}</span><h2 id="snapshot-h">{t("The Creek Harbour market, 12 months to {date}", { date: dateLong(TX.window.to, t.locale) })}</h2></div><Link to="/market" className="teaser-link">{t("All market data")} <ArrowRight className="size-3.5" /></Link></div><MarketSnapshot /><SourceNote compact /><InvestorReports placement="home" /></div></section>
 
     <ProjectCollection shelf />
 

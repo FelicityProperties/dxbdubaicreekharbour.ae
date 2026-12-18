@@ -21,9 +21,9 @@ import { ArrowRight, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { PHONE_QUERY, isPhone, loadDrawer, reloadForMissingCode, useBackCloses, type DrawerKit } from "@/lib/phone";
 import { PROJECTS, type Status, type Project } from "@/data/projects";
-import { ProjectCard, statusLabel, priceSummary, handoverText, minPriceAed, bedroomRange, brandText } from "@/components/showcase/shared";
+import { WhatsApp, waMessage, ProjectCard, statusLabel, priceSummary, handoverText, minPriceAed, bedroomRange, brandText } from "@/components/showcase/shared";
 import { brandLine } from "@/lib/format";
-import { gap, useT, type T } from "@/i18n/messages";
+import { gap, msg, tFor, useT, type T } from "@/i18n/messages";
 import { Rich } from "@/i18n/rich";
 import { ltrLabel } from "@/i18n/locales";
 
@@ -85,6 +85,23 @@ function activeFilters(f: Filters, t: T): { key: keyof Filters; label: string }[
   const b = BUDGETS.find((x) => x.id === f.budget);
   if (b) on.push({ key: "budget", label: budgetChip(b, t) });
   return on;
+}
+
+/** Use the same labels the buyer sees, plus English for the broker. Only validated filters leave the page. */
+function Shortlist({ filters }: { filters: Filters }) {
+  const t = useT();
+  const summary = (language: T) => activeFilters(filters, language).map((item) => item.label).join(" · ");
+  const request = msg("Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}");
+  const english = tFor("en");
+  const message = waMessage(t, english(request, { filters: summary(english) }), request, { filters: summary(t) });
+  return (
+    <div className="shortlist-request mb-5 flex flex-wrap items-center justify-between gap-3 bg-secondary px-4 py-3">
+      <p className="text-sm text-primary">{t("Ask our team which homes match your filters today.")}</p>
+      <WhatsApp message={message} className="h-auto min-h-11 max-w-full whitespace-normal text-center">
+        {t("Get matches on WhatsApp")}
+      </WhatsApp>
+    </div>
+  );
 }
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -268,6 +285,7 @@ export function ProjectCollection({ heading = true, defaultView = "cards", shelf
       </kit.Drawer>}
       <div className="filters"><FilterGroups f={f} set={set} /></div>
       <div className="filter-bar"><span>{projects.length !== PROJECTS.length ? <Rich text={t("Showing {n} of {total} projects · <clear>clear filters</clear>.", counts)} tags={{ clear }} /> : t("Showing {n} of {total} projects.", counts)}{gap(t)}{t("Budget uses the lowest price of the units Emaar lists, or the project's advertised starting price where no units are listed.")}</span><div className="view-toggle" role="group" aria-label={t("View")}><button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}><LayoutGrid className="inline size-3.5 me-1.5" />{t("Cards")}</button><button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}><List className="inline size-3.5 me-1.5" />{t("Compare")}</button></div></div>
+      {active.length > 0 && <Shortlist filters={f} />}
       {projects.length === 0 ? <p className="tx-empty"><Rich text={t("No project matches every filter. <clear>Clear the filters</clear> or tell us what you need on WhatsApp — resale and rental options exist in every tower.")} tags={{ clear }} /></p> : view === "cards" ? <div ref={grid} data-scroll-restoration-id="coll-cards" className={`project-grid${shelf ? " app-shelf" : ""}`}>{projects.map((project, i) => <ProjectCard key={project.slug} project={project} index={PROJECTS.indexOf(project)} priority={!shelf && i === 0} {...(shelf ? { sizes: SHELF_SIZES } : {})} />)}</div> : <ProjectTable projects={projects} shelf={shelf} rows={rows} />}
       {shelf && <Button asChild className="coll-all hidden"><Link to="/projects">{t("View all projects")} <ArrowRight /></Link></Button>}
     </div></section>
