@@ -8,6 +8,8 @@ import { hydrateRoot } from "react-dom/client";
 import { StartClient } from "@tanstack/react-start/client";
 import { loadMessages } from "./i18n/messages";
 import { splitLocale } from "./i18n/locales";
+import { inject } from "@vercel/analytics";
+inject();
 
 void loadMessages(splitLocale(window.location.pathname).locale)
   .catch(() => { /* English text stays; the page still works */ })
