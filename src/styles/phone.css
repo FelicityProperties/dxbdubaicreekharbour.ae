@@ -156,7 +156,7 @@
  .teaser-link {min-height:44px;}
 
  /* ── FelicityBot: the launcher 12px above the bottom bar; the full-screen chat inside the safe areas ── */
- .bot-launcher {bottom:calc(var(--tab-bar-h) + 12px + env(safe-area-inset-bottom));inset-inline-end:16px;box-shadow:0 0 0 1.5px oklch(1 0 0 / .5),var(--floating-shadow);view-transition-name:bot-launcher;transition:transform .2s var(--app-ease),z-index 0s .2s;}
+ .bot-launcher {bottom:calc(var(--tab-bar-h) + 12px + env(safe-area-inset-bottom));inset-inline-end:16px;view-transition-name:bot-launcher;transition:transform .2s var(--app-ease),z-index 0s .2s;}
  .bot-launcher:active {transform:scale(.94);transition-duration:.12s,0s;}
  /* While the page scrolls down it slides away under the bottom bar (FelicityBot.tsx); it comes back on a scroll up, when
     the scrolling stops, or on keyboard focus. Without motion it simply hides and shows. */
@@ -193,7 +193,7 @@
 
  /* Touch screens: hover colours would stay on after a tap. */
  @media (hover:none) {
-  .bot-launcher:hover {background:var(--primary);}
+  .bot-launcher:hover {background:#0B1A33;}
   :is(.app-menu,.site-footer) .nav-link:hover {color:var(--muted-foreground);}
   :is(.app-menu,.site-footer) .lang-link.active:hover {color:var(--primary-foreground);}
  }

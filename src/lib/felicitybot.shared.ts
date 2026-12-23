@@ -17,15 +17,15 @@ export type BotResult = { ok: true; reply: string; sig: string; saved: boolean }
  * through shownReply().
  */
 export const FIXED_REPLIES = {
-  fallback: msg("I can't help with that here. Ask me about Dubai Creek Harbour, or message the broker on WhatsApp at {whatsapp}."),
-  saved: msg("Thank you, your details are with {broker} at {company}, who will be in touch. You can also WhatsApp {whatsapp} or email {email}."),
-  tooLong: msg("That needs a longer answer than I can give here. Could you narrow it down, for example to one project or one budget? Or message the broker on WhatsApp at {whatsapp}."),
+  fallback: msg("I can't help with that here. Ask me about Dubai Creek Harbour, or message our team on WhatsApp at {whatsapp}."),
+  saved: msg("Thank you, your details are with our team at {company}, and we will be in touch. You can also WhatsApp {whatsapp} or email {email}."),
+  tooLong: msg("That needs a longer answer than I can give here. Could you narrow it down, for example to one project or one budget? Or message our team on WhatsApp at {whatsapp}."),
   notPassed: msg("I couldn't pass your details on just then. Please send your name and number again, or WhatsApp {whatsapp}."),
-  stopped: msg("I couldn't finish that one. Please ask again, or message the broker on WhatsApp at {whatsapp}."),
+  stopped: msg("I couldn't finish that one. Please ask again, or message our team on WhatsApp at {whatsapp}."),
 } as const;
 /** Added under an answer that hit the length limit. */
 export const CUT_NOTE = msg("(That answer was cut short. Ask me about one part of it for more.)");
-const REPLY_VARS = { whatsapp: SITE.whatsappDisplay, broker: SITE.broker, company: SITE.company, email: SITE.email };
+const REPLY_VARS = { whatsapp: SITE.whatsappDisplay, company: SITE.company, email: SITE.email };
 const EN = tFor("en");
 /** A fixed reply, filled in: English (as the server sends it) unless a translator is given. */
 export const fixedReply = (which: keyof typeof FIXED_REPLIES, t: T = EN): string => t(FIXED_REPLIES[which], REPLY_VARS);

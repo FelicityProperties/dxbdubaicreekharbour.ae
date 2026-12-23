@@ -126,7 +126,7 @@ async function runSaveEnquiry(input: SaveInput, page: string, ip: string): Promi
   // The connection's enquiry allowance, shared with the enquiry form.
   if (await enquiryRefused(new Date(), ip)) { console.warn("FelicityBot: too many enquiries from one connection — not saved"); return tooMany; }
   const result = await recordEnquiry(row);
-  if (result.ok) return { text: "Saved. The broker has the details and will contact the visitor.", isError: false, saved: true };
+  if (result.ok) return { text: "Saved. Our team has the details and will contact the visitor.", isError: false, saved: true };
   if (result.reason === "invalid") return { text: `Not saved: ${result.message} Ask the visitor to correct it.`, isError: true, saved: false };
   return { text: "Not saved: the enquiry system is offline. Give the visitor the WhatsApp number and email instead.", isError: true, saved: false };
 }

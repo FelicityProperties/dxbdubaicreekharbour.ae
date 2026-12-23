@@ -271,13 +271,15 @@ a.chip:hover {color:var(--brass-text);border-color:var(--brass);}
 }
 
 /* FelicityBot (AI assistant): launcher above the WhatsApp bubble; panel bottom-right; full screen on phones. */
-.bot-launcher {position:fixed;inset-inline-end:24px;bottom:88px;z-index:31;display:inline-flex;align-items:center;gap:8px;height:44px;padding-block:0;padding-inline:14px 18px;border-radius:999px;border:0;background:var(--primary);color:var(--primary-foreground);box-shadow:var(--floating-shadow);font:500 13px/1 var(--font-sans);letter-spacing:.2px;cursor:pointer;}
-.bot-launcher svg {width:18px;height:18px;color:var(--brass);}
-.bot-launcher:hover {background:oklch(.32 .05 239);}
+/* The button is the same on all our sites: navy, a thin gold line, the FP emblem, the name in gold. */
+.bot-launcher {position:fixed;inset-inline-end:24px;bottom:88px;z-index:31;display:inline-flex;align-items:center;gap:8px;height:52px;padding-block:0;padding-inline:6px 16px;border-radius:999px;border:1px solid rgba(217,180,106,.6);background:#0B1A33;color:#fff;box-shadow:var(--floating-shadow);font:400 14px/1 var(--font-sans);white-space:nowrap;cursor:pointer;}
+.bot-launcher img {width:38px;height:38px;flex:none;border-radius:50%;}
+.bot-launcher b {color:#D9B46A;font-weight:600;}
+.bot-launcher:hover {background:#13274a;}
 .bot-launcher:focus-visible,.bot-panel button:focus-visible,.bot-panel a:focus-visible {outline:2px solid var(--brass);outline-offset:2px;}
 .bot-panel {position:fixed;inset-inline-end:24px;bottom:24px;z-index:45;width:min(400px,calc(100vw - 48px));height:min(640px,calc(100dvh - 48px));display:flex;flex-direction:column;background:var(--background);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px oklch(.194 .026 245 / .28);overflow:hidden;}
 .bot-head {display:flex;align-items:center;gap:10px;padding-block:12px;padding-inline:16px 10px;background:var(--primary);color:var(--primary-foreground);}
-.bot-head img {border-radius:8px;flex:none;}
+.bot-head img {border-radius:50%;background:#0B1A33;flex:none;}
 .bot-head > div {flex:1;min-width:0;}
 .bot-name {font:600 15px/1.2 var(--font-sans);}
 .bot-sub {font-size:11px;opacity:.75;margin-top:2px;}
@@ -315,9 +317,8 @@ a.chip:hover {color:var(--brass-text);border-color:var(--brass);}
 .bot-restart {justify-self:start;padding:7px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font:600 13px/1.2 var(--font-sans);cursor:pointer;}
 @media (pointer: coarse) {.bot-form textarea {font-size:16px;}}
 @media(max-width:640px) {
- .bot-launcher {inset-inline-end:14px;bottom:calc(74px + env(safe-area-inset-bottom));width:50px;height:50px;padding:0;justify-content:center;border-radius:50%;}
+ .bot-launcher {inset-inline-end:14px;bottom:calc(74px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;}
  .bot-launcher span {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
- .bot-launcher svg {width:22px;height:22px;}
  .bot-panel {inset:0;width:100%;height:100dvh;border:0;border-radius:0;z-index:60;}
  .bot-head {padding-top:calc(12px + env(safe-area-inset-top));}
  .bot-note {padding-bottom:calc(10px + env(safe-area-inset-bottom));}

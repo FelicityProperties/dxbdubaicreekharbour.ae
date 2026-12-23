@@ -115,8 +115,8 @@ describe("FelicityBot's fixed replies", () => {
   // A stand-in translator: marks the text, then fills the placeholders as the real one does.
   const fake = Object.assign((text: string, vars?: Record<string, string | number>) => `«${text}»`.replace(/\{(\w+)\}/g, (m, k: string) => (vars && k in vars ? String(vars[k]) : m)), { locale: "ar" as const }) as T;
   it("are sent in English with the site's contact details filled in", () => {
-    expect(fixedReply("saved")).toBe(`Thank you, your details are with ${SITE.broker} at ${SITE.company}, who will be in touch. You can also WhatsApp ${SITE.whatsappDisplay} or email ${SITE.email}.`);
-    expect(fixedReply("fallback")).toBe(`I can't help with that here. Ask me about Dubai Creek Harbour, or message the broker on WhatsApp at ${SITE.whatsappDisplay}.`);
+    expect(fixedReply("saved")).toBe(`Thank you, your details are with our team at ${SITE.company}, and we will be in touch. You can also WhatsApp ${SITE.whatsappDisplay} or email ${SITE.email}.`);
+    expect(fixedReply("fallback")).toBe(`I can't help with that here. Ask me about Dubai Creek Harbour, or message our team on WhatsApp at ${SITE.whatsappDisplay}.`);
     for (const which of Object.keys(FIXED_REPLIES) as (keyof typeof FIXED_REPLIES)[]) expect(fixedReply(which), which).not.toMatch(/[{}]/);
   });
   it("are shown in the page's language; the model's own words are left as they are", () => {
@@ -142,7 +142,7 @@ describe("Chat bubble direction", () => {
   });
   it("keeps a phone number's digit groups in order inside right-to-left text, and leaves left-to-right text alone", () => {
     expect(keepNumbersLtr("راسل الوسيط عبر واتساب على +971 56 352 0611.", true)).toBe("راسل الوسيط عبر واتساب على \u2066+971 56 352 0611\u2069.");
-    const english = "Message the broker on WhatsApp at +971 56 352 0611.";
+    const english = "Message our team on WhatsApp at +971 56 352 0611.";
     expect(keepNumbersLtr(english, false)).toBe(english);
   });
 });

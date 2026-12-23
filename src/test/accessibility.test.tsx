@@ -53,7 +53,8 @@ describe("spoken names contain what is printed on the control", () => {
   it("FelicityBot's launcher, in every language", () => {
     for (const locale of LOCALES) {
       const t = tFor(locale);
-      expect(t("Ask FelicityBot, our AI assistant"), locale).toContain(t("Ask FelicityBot"));
+      // Its name is the printed words themselves: "FelicityBot · AI chat".
+      expect(t("AI chat"), locale).toBe({ en: "AI chat", ar: "دردشة ذكية", zh: "AI 咨询" }[locale]);
     }
   });
 

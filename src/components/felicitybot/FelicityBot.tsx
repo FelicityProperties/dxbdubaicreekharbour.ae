@@ -15,7 +15,7 @@
  */
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { ArrowUp, Sparkles, X } from "lucide-react";
+import { ArrowUp, X } from "lucide-react";
 import { PROJECTS, SITE } from "@/data/projects";
 import { whatsappUrl, WhatsAppIcon, genericMessage, waMessage } from "@/components/showcase/shared";
 import { askFelicityBot } from "@/lib/felicitybot.functions";
@@ -266,10 +266,10 @@ export function FelicityBot() {
   const handoff = lastQuestion ? waMessage(t, `Hi, I have a question about Dubai Creek Harbour: ${lastQuestion}`, msg("Hi, I have a question about Dubai Creek Harbour: {question}"), { question: lastQuestion }) : genericMessage(t);
 
   return <>
-    {!open && <button ref={launcherRef} type="button" className={`bot-launcher${tucked ? " tucked" : ""}`} onClick={openPanel} aria-haspopup="dialog" aria-label={t("Ask FelicityBot, our AI assistant")}><Sparkles aria-hidden="true" /><span>{t("Ask FelicityBot")}</span></button>}
+    {!open && <button ref={launcherRef} type="button" className={`bot-launcher${tucked ? " tucked" : ""}`} onClick={openPanel} aria-haspopup="dialog"><img src="/brand/felicity-emblem.png" alt="" width={38} height={38} /><span><b>FelicityBot</b> · {t("AI chat")}</span></button>}
     {open && <div ref={panelRef} tabIndex={-1} className="bot-panel" role="dialog" aria-modal={modal} aria-label={t("FelicityBot, AI assistant")}>
       <div className="bot-head">
-        <img src="/favicon.svg?v=dhow" alt="" width={34} height={34} />
+        <img src="/brand/felicity-emblem.png" alt="" width={34} height={34} />
         <div><p className="bot-name">FelicityBot</p><p className="bot-sub">{t("AI assistant · {company}", { company: SITE.company })}</p></div>
         <button type="button" className="bot-close" onClick={close} aria-label={t("Close FelicityBot")}><X /></button>
       </div>
@@ -282,7 +282,7 @@ export function FelicityBot() {
         })}
         {busy && <div className="bot-msg bot-assistant bot-typing" aria-label={t("FelicityBot is typing")}><span /><span /><span /></div>}
         {problem && <div className="bot-problem" role="alert">
-          {problem === "busy" ? t("FelicityBot is getting a lot of questions right now. Please try again in a minute, or ask the broker directly.") : problem === "limit" ? t("FelicityBot has answered all the questions it can for now. The broker can answer you directly on WhatsApp.") : problem === "invalid" ? t("That chat can't be continued. Please start a new one, or ask the broker directly.") : t("FelicityBot isn't available right now. The broker can answer you directly.")}
+          {problem === "busy" ? t("FelicityBot is getting a lot of questions right now. Please try again in a minute, or ask our team directly.") : problem === "limit" ? t("FelicityBot has answered all the questions it can for now. Our team can answer you directly on WhatsApp.") : problem === "invalid" ? t("That chat can't be continued. Please start a new one, or ask our team directly.") : t("FelicityBot isn't available right now. Our team can answer you directly.")}
           {problem === "invalid" && <button type="button" className="bot-restart" onClick={newChat}>{t("Start a new chat")}</button>}
           <a href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />WhatsApp {SITE.whatsappDisplay}</a>
         </div>}
