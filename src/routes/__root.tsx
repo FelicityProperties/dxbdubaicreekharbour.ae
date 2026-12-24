@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0E2A3B" },
       // Search results may show the page's large photo and a full-length snippet. A page that sets its own robots tag (/leads, a missing project: noindex) replaces this one.
       { name: "robots", content: "max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      { name: "msvalidate.01", content: "86458ACC65973CBD6F04AAC984E27D05" },
       ...(SITE.googleSiteVerification ? [{ name: "google-site-verification", content: SITE.googleSiteVerification }] : []),
     ],
     links: [
