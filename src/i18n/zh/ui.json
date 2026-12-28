@@ -532,5 +532,8 @@
  "See paid plans": "查看付费方案",
  "Ask our team which homes match your filters today.": "咨询团队，了解目前有哪些房源符合您的筛选条件。",
  "Get matches on WhatsApp": "通过 WhatsApp 获取匹配房源",
- "Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}": "您好，Felicity，请按以下筛选条件发来迪拜溪港目前在售的房源、价格和付款条件。\n{filters}"
+ "Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}": "您好，Felicity，请按以下筛选条件发来迪拜溪港目前在售的房源、价格和付款条件。\n{filters}",
+ "{rating} on Google · {count} reviews": "在 Google 上 {rating} 分 · {count} 条评价",
+ "Felicity Properties · as of {date}": "Felicity Properties · 截至{date}",
+ "Opens our Google page in a new tab": "在新标签页中打开我们的 Google 页面"
 }

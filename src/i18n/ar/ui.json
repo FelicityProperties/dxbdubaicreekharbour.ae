@@ -532,5 +532,8 @@
  "See paid plans": "عرض الباقات المدفوعة",
  "Ask our team which homes match your filters today.": "اسأل فريقنا عن العقارات المتاحة اليوم وفق معايير بحثك.",
  "Get matches on WhatsApp": "اطلب خيارات عبر واتساب",
- "Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}": "مرحباً فيليسيتي، أرجو إرسال العقارات المتاحة في مرسى خور دبي والمطابقة للمعايير التالية مع الأسعار وشروط الدفع.\n{filters}"
+ "Hi Felicity, please send me available homes in Dubai Creek Harbour matching these filters, with prices and payment terms.\n{filters}": "مرحباً فيليسيتي، أرجو إرسال العقارات المتاحة في مرسى خور دبي والمطابقة للمعايير التالية مع الأسعار وشروط الدفع.\n{filters}",
+ "{rating} on Google · {count} reviews": "{rating} على Google · عدد التقييمات {count}",
+ "Felicity Properties · as of {date}": "Felicity Properties · حتى {date}",
+ "Opens our Google page in a new tab": "يفتح صفحتنا على Google في علامة تبويب جديدة"
 }

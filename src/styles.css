@@ -223,6 +223,20 @@ a.chip:hover {color:var(--brass-text);border-color:var(--brass);}
  .detail-heading .badge-row {margin-top:12px;}
 }
 /* WhatsApp brand green on the two always-visible WhatsApp buttons (the floating bubble and the phone bar). */
+/* Our rating on Google (GoogleReviews, shared.tsx): in the page under the home page's buttons and in the footer, or, where
+   the screen is wide enough, beside the floating WhatsApp button instead. White, as Google asks behind its name. */
+.google-reviews {display:inline-flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--foreground);line-height:1.3;text-align:start;text-decoration:none;transition:border-color .2s;}
+.google-reviews:hover {border-color:var(--brass);}
+.google-reviews-rating {font-size:14px;font-weight:600;}
+.google-reviews-date {font-size:11px;color:var(--muted-foreground);}
+.google-reviews-line {flex-basis:100%;}
+.site-footer .google-reviews {margin-block:18px;}
+.google-reviews.is-floating {display:none;}
+@media (min-width:1280px) {
+ .google-reviews,.google-reviews-line {display:none;}
+ .site-footer .google-reviews.is-floating {display:inline-flex;position:fixed;bottom:24px;inset-inline-end:88px;z-index:30;height:52px;margin:0;box-shadow:var(--floating-shadow);}
+}
+@media print {.google-reviews {display:none !important;}}
 .floating-wa,.wa-green {background:#25D366;color:#fff;}.floating-wa:hover,.wa-green:hover {background:#1EBE5D;color:#fff;}
 .floating-wa svg {width:26px;height:26px;}
 /* ===== App-style phone layer: tab bar, back button, swipeable filter rows, install hint; legal and benefits pages ===== */

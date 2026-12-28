@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectCollection } from "@/components/showcase/ProjectCollection";
 import { PROJECTS, DISTRICT, FAQ, COSTS, districtImage } from "@/data/projects";
 import { TX } from "@/data/transactions";
-import { WhatsApp, PlanBar, CtaBand, ArrowDown, Picture, handoverSortKey } from "@/components/showcase/shared";
+import { GoogleReviews, WhatsApp, PlanBar, CtaBand, ArrowDown, Picture, handoverSortKey } from "@/components/showcase/shared";
 import { descriptionMax, fitDescription, ldScript, organizationNode, pageHead, websiteNode } from "@/lib/seo";
 import { MarketSnapshot, LatestTransactions, SourceNote } from "@/components/market/Market";
 import { WhyCreekHarbour } from "@/components/showcase/Benefits";
@@ -55,7 +55,7 @@ function Home() {
       eyebrow: t("Dubai Creek Harbour · an independent broker's showcase"),
       title: t("Emaar's Dubai Creek Harbour projects,|side by side."), emLast: true,
       lead: t("{n} projects, with Emaar's published prices, payment plans and handover dates wherever Emaar publishes them — plus the sales and rents actually registered with the Dubai Land Department. Independent broker; ask anything on WhatsApp.", { n: PROJECTS.length }),
-      actions: <><Button asChild variant="brass"><Link to="/" hash="projects">{t("View projects")} <ArrowDown /></Link></Button><WhatsApp variant="heroOutline" /></>,
+      actions: <><Button asChild variant="brass"><Link to="/" hash="projects">{t("View projects")} <ArrowDown /></Link></Button><WhatsApp variant="heroOutline" /><div className="google-reviews-line"><GoogleReviews /></div></>,
     }] : []),
     ...(aerial ? [{
       id: "district", image: aerial, credit: t(aerial.caption), length: 1.2, place: "bottom" as const, focus: "42% center", clip: "creek-2", clipLabel: aiLabel,
