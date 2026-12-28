@@ -125,6 +125,52 @@ describe("WhatsApp taps", () => {
   });
 });
 
+describe("Call and email taps", () => {
+  const link = (href: string) => {
+    const a = document.createElement("a");
+    a.setAttribute("href", href);
+    a.addEventListener("click", (e) => e.preventDefault());
+    document.body.append(a);
+    act(() => { a.click(); });
+    a.remove();
+  };
+  type Sent = { pages: string[]; wa: { page: string; place: string }[]; contact: { at: number; page: string; kind: string }[] };
+  const last = async () => { expect(sent.length).toBeGreaterThan(0); vi.useRealTimers(); return JSON.parse(await read(sent.at(-1)!)) as Sent; };
+
+  it("records each at once, with the page and which of the two, and nothing else", async () => {
+    render(<SiteAnalytics />);
+    link("mailto:?subject=Look"); // sharing a page by email, not writing to us
+    expect(sent).toHaveLength(0);
+    link("mailto:someone@example.com?subject=Hello");
+    expect(sent).toHaveLength(1);
+    link("tel:+971500000000");
+    expect(sent).toHaveLength(2);
+    const r = await last();
+    expect(r.contact).toEqual([{ at: expect.any(Number), page: "/projects/creek-haven", kind: "email" }, { at: expect.any(Number), page: "/projects/creek-haven", kind: "call" }]);
+    expect(r.wa).toEqual([]);
+    expect(JSON.stringify(r)).not.toMatch(/example\.com|971500000000/);
+  });
+  it("records nothing on /leads or in our own browsers", () => {
+    window.history.replaceState(null, "", "/leads");
+    render(<SiteAnalytics />);
+    link("tel:+971500000000");
+    window.history.replaceState(null, "", "/");
+    setCountingThisDevice(false);
+    link("tel:+971500000000");
+    expect(sent).toHaveLength(0);
+  });
+  it("keeps taps on the \"Page not found\" page, WhatsApp's too", async () => {
+    window.history.replaceState(null, "", "/projects/long-gone");
+    render(<SiteAnalytics />);
+    link("https://wa.me/971500000000");
+    link("mailto:someone@example.com");
+    const r = await last();
+    expect(r.pages).toContain("/404");
+    expect(r.wa).toEqual([expect.objectContaining({ page: "/404", place: "page" })]);
+    expect(r.contact).toEqual([expect.objectContaining({ page: "/404", kind: "email" })]);
+  });
+});
+
 describe("Visit counting in the browser", () => {
   it("reports the pages and the time in use when the visitor switches away", async () => {
     const view = render(<SiteAnalytics />);

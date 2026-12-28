@@ -14,11 +14,11 @@
  */
 import { createHmac, scryptSync } from "node:crypto";
 import { connect, connectionOf, databaseUrl, redact, type Sql } from "@/lib/enquiries.functions";
-import { sitePath, pageName } from "@/lib/site-pages";
+import { sitePath, pageName as sitePageName } from "@/lib/site-pages";
 import { SITE, PROJECTS } from "@/data/projects";
 import { projectLabel } from "@/lib/format";
 import { withTimeout } from "@/lib/with-timeout";
-import { STAYED_SECONDS, WA_PLACES, cleanReport, deviceName, isRobot, sourceName, type Ranked, type VisitStats, type WaPlace } from "@/lib/visits.shared";
+import { NOT_FOUND_PAGE, STAYED_SECONDS, WA_PLACES, cleanReport, deviceName, isRobot, sourceName, type Ranked, type VisitStats, type WaPlace } from "@/lib/visits.shared";
 
 const dbUrl = () => process.env["ANALYTICS_DATABASE_URL"] || process.env["DATABASE_URL"] || process.env["POSTGRES_URL"] || null;
 /** Where an address leads (host, port and database): a Neon database's pooled ("-pooler") and direct addresses, and
@@ -55,6 +55,9 @@ function ensureVisitsTable(sql: Sql): Promise<unknown> {
       await sql`ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS conn TEXT`;
       // Added November 2026: taps on a WhatsApp button during the visit ([{at, page, place, project}], oldest first).
       await sql`ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS wa_clicks JSONB NOT NULL DEFAULT '[]'::jsonb`;
+      // Added December 2026: taps on a call or email link ([{at, page, kind}], oldest first). NULL on visits whose page
+      // didn't count them yet, so the first day with a value is the day the counting began.
+      await sql`ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS contact_clicks JSONB`;
     })().catch((err) => { tableReady = null; throw err; });
   }
   return tableReady;
@@ -112,7 +115,7 @@ export async function handleVisit(request: Request): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin && host(origin) !== host(request.url)) return done;
   const body = await request.text().catch(() => "");
-  if (body.length > 8000) return done;
+  if (body.length > 10_000) return done;
   let report;
   try { report = cleanReport(JSON.parse(body), sitePath, isProject); } catch { return done; }
   if (!report) return done;
@@ -127,7 +130,9 @@ export async function handleVisit(request: Request): Promise<Response> {
   const conn = createHmac("sha256", key).update(`conn|${day}|${connectionOf(ip)}`).digest("base64url").slice(0, 16);
   const country = (request.headers.get("x-vercel-ip-country") ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2) || null;
   // Tap times come from the visitor's clock: kept no later than now and no earlier than a day ago.
-  const taps = JSON.stringify((report.wa ?? []).map((c) => ({ ...c, at: new Date(Math.min(now.getTime(), Math.max(now.getTime() - 86_400_000, c.at))).toISOString() })));
+  const onServerTime = <T extends { at: number }>(taps: T[]) => JSON.stringify(taps.map((c) => ({ ...c, at: new Date(Math.min(now.getTime(), Math.max(now.getTime() - 86_400_000, c.at))).toISOString() })));
+  const taps = onServerTime(report.wa ?? []);
+  const contactTaps = report.contact ? onServerTime(report.contact) : null;
 
   try {
     const sql = await connect(url);
@@ -135,12 +140,13 @@ export async function handleVisit(request: Request): Promise<Response> {
     // The first report of a visit creates its row; later ones only raise the totals (a visit is reported again with
     // the totals so far each time the visitor switches away). Reports for visits older than a day are ignored.
     await withTimeout(sql`
-      INSERT INTO site_visits (id, day, visitor, conn, pages, page_views, seconds, source, country, device, wa_clicks)
+      INSERT INTO site_visits (id, day, visitor, conn, pages, page_views, seconds, source, country, device, wa_clicks, contact_clicks)
       VALUES (${report.id}, ${day}, ${visitor}, ${conn}, ${report.pages}, ${report.views}, ${report.seconds},
-              ${sourceName(report.ref, report.src, OWN_HOST)}, ${country}, ${deviceName(userAgent, report.touch)}, ${taps}::jsonb)
+              ${sourceName(report.ref, report.src, OWN_HOST)}, ${country}, ${deviceName(userAgent, report.touch)}, ${taps}::jsonb, ${contactTaps}::jsonb)
       ON CONFLICT (id) DO UPDATE SET
         pages = CASE WHEN cardinality(EXCLUDED.pages) > cardinality(site_visits.pages) THEN EXCLUDED.pages ELSE site_visits.pages END,
         wa_clicks = CASE WHEN jsonb_array_length(EXCLUDED.wa_clicks) > jsonb_array_length(site_visits.wa_clicks) THEN EXCLUDED.wa_clicks ELSE site_visits.wa_clicks END,
+        contact_clicks = CASE WHEN coalesce(jsonb_array_length(EXCLUDED.contact_clicks), -1) > coalesce(jsonb_array_length(site_visits.contact_clicks), -1) THEN EXCLUDED.contact_clicks ELSE site_visits.contact_clicks END,
         page_views = GREATEST(site_visits.page_views, EXCLUDED.page_views),
         seconds = GREATEST(site_visits.seconds, EXCLUDED.seconds),
         updated_at = now()
@@ -154,6 +160,7 @@ export async function handleVisit(request: Request): Promise<Response> {
 }
 
 const isProject = (slug: string) => PROJECTS.some((p) => p.slug === slug);
+const pageName = (path: string) => (path === NOT_FOUND_PAGE ? "Page not found" : sitePageName(path));
 const projectName = (slug: string | null) => { const p = slug ? PROJECTS.find((x) => x.slug === slug) : null; return p ? projectLabel(p) : null; };
 const placeName = (place: string) => (Object.hasOwn(WA_PLACES, place) ? WA_PLACES[place as WaPlace] : place);
 
@@ -176,7 +183,7 @@ export async function visitStats(days: number): Promise<Omit<VisitStats, "enquir
     const sql = await connect(url);
     await withTimeout(ensureVisitsTable(sql), 6000);
     const range = (q: Promise<unknown>) => withTimeout(q, 10_000) as Promise<Record<string, unknown>[]>;
-    const [totals, prev, daily, pages, sources, countries, devices, start, waRecent, waByProject, waByPlace] = await Promise.all([
+    const [totals, prev, daily, pages, sources, countries, devices, start, contact, waRecent, waByProject, waByPlace] = await Promise.all([
       range(sql`
         SELECT count(*) AS visits, count(DISTINCT (day, visitor)) AS visitors, coalesce(sum(page_views), 0) AS page_views,
                coalesce(sum(jsonb_array_length(wa_clicks)), 0) AS wa_clicks, count(*) FILTER (WHERE jsonb_array_length(wa_clicks) > 0) AS wa_visits,
@@ -200,7 +207,12 @@ export async function visitStats(days: number): Promise<Omit<VisitStats, "enquir
         ) s GROUP BY name ORDER BY 2 DESC, 1 LIMIT 8`),
       range(sql`SELECT country AS name, count(*) AS visits FROM site_visits WHERE day BETWEEN ${from} AND ${to} GROUP BY country ORDER BY 2 DESC, 1 LIMIT 8`),
       range(sql`SELECT device AS name, count(*) AS visits FROM site_visits WHERE day BETWEEN ${from} AND ${to} GROUP BY device ORDER BY 2 DESC, 1`),
-      range(sql`SELECT min(day)::text AS first FROM site_visits`),
+      range(sql`SELECT min(day)::text AS first, (min(day) FILTER (WHERE contact_clicks IS NOT NULL))::text AS contact_first FROM site_visits`),
+      // Taps on a call or email link (older visits have none recorded).
+      range(sql`
+        SELECT count(*) FILTER (WHERE c->>'kind' = 'call') AS calls, count(*) FILTER (WHERE c->>'kind' = 'email') AS emails
+        FROM site_visits, jsonb_array_elements(coalesce(contact_clicks, '[]'::jsonb)) AS c
+        WHERE day BETWEEN ${from} AND ${to}`),
       // Each WhatsApp tap with the visit it belongs to, newest first.
       range(sql`
         SELECT c->>'at' AS at, c->>'page' AS page, c->>'place' AS place, c->>'project' AS project, source, country, device
@@ -234,6 +246,9 @@ export async function visitStats(days: number): Promise<Omit<VisitStats, "enquir
       })),
       waByProject: (waByProject as { name: string; visits: number }[]).map((r) => ({ name: projectName(r.name) ?? "No project named (general enquiry)", visits: Number(r.visits) })),
       waByPlace: toRanked(waByPlace as { name: string; visits: number }[], placeName),
+      calls: Number(contact[0]?.["calls"] ?? 0),
+      emails: Number(contact[0]?.["emails"] ?? 0),
+      contactSince: start[0]?.["contact_first"] ? String(start[0]["contact_first"]) : null,
       medianSeconds: Math.round(Number(t["median_seconds"] ?? 0)),
       previous,
       daily: daily.map((r) => ({ day: String(r["day"]), visitors: Number(r["visitors"]), visits: Number(r["visits"]), stayed: Number(r["stayed"]) })),

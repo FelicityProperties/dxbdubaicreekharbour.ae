@@ -10,6 +10,7 @@ export type VisitReport = {
   src: string;       // the utm_source tag of the first page, if any
   touch?: boolean;   // a touch screen (tells iPads, which describe themselves as Macs, from computers)
   wa?: WaClick[];    // taps on a WhatsApp button, oldest first
+  contact?: ContactClick[] | undefined; // taps on a call or email link, oldest first; missing from pages opened before these were counted
 };
 
 /** A tap on a WhatsApp button: where, which button, and the project its message names. Never the message itself. */
@@ -19,6 +20,10 @@ export type WaClick = {
   place: WaPlace;         // which button
   project: string | null; // the project's slug, when the page or the message is about one
 };
+/** A tap on a phone number (tel:) or an email link (mailto:): when, on which page and which of the two. Never the number or address. */
+export type ContactClick = { at: number; page: string; kind: "call" | "email" };
+/** The page recorded for a tap on the site's "Page not found" page, whatever address was typed. */
+export const NOT_FOUND_PAGE = "/404";
 /** The WhatsApp buttons, by where they sit. */
 export const WA_PLACES = {
   floating: "Floating button",
@@ -38,7 +43,7 @@ export const WA_PLACES = {
 } as const;
 export type WaPlace = keyof typeof WA_PLACES;
 
-export const VISIT_LIMITS = { maxPages: 40, maxViews: 500, maxSeconds: 4 * 3600, maxWaClicks: 20 } as const;
+export const VISIT_LIMITS = { maxPages: 40, maxViews: 500, maxSeconds: 4 * 3600, maxWaClicks: 20, maxContactClicks: 20 } as const;
 
 /** Visits of at least this many seconds count as "stayed". */
 export const STAYED_SECONDS = 30;
@@ -57,6 +62,9 @@ export type VisitStats = {
   waRecent: { at: string; page: string; project: string | null; place: string; source: string; country: string; device: string }[]; // newest first
   waByProject: Ranked[];   // "visits" here counts taps
   waByPlace: Ranked[];
+  calls: number;           // taps on a phone number
+  emails: number;          // taps on an email link
+  contactSince: string | null; // the Dubai day calls and emails began to be counted; null until the first visit counted with them
   medianSeconds: number;   // typical visit length
   enquiries: number | null; // null when they couldn't be read
   previous: { visitors: number; visits: number } | null; // the same stretch of time just before; null before tracking covered it
@@ -92,8 +100,24 @@ function cleanWa(raw: unknown, isPage: (path: unknown) => string | null, isProje
   return out;
 }
 
+/** The call and email taps as the browser sent them, or undefined from a page that doesn't count them yet: not counted isn't none. */
+function cleanContact(raw: unknown, isPage: (path: unknown) => string | null): ContactClick[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: ContactClick[] = [];
+  for (const c of raw.slice(0, VISIT_LIMITS.maxContactClicks)) {
+    if (!c || typeof c !== "object") continue;
+    const r = c as Record<string, unknown>;
+    const page = isPage(r["page"]);
+    const kind = r["kind"] === "call" || r["kind"] === "email" ? r["kind"] : null;
+    const at = typeof r["at"] === "number" && Number.isFinite(r["at"]) ? Math.round(r["at"]) : null;
+    if (page && kind && at !== null) out.push({ at, page, kind });
+  }
+  return out;
+}
+
 /** The report as the browser sent it, or null if it isn't one we accept. */
-export function cleanReport(raw: unknown, isPage: (path: unknown) => string | null, isProject: (slug: string) => boolean = () => false): VisitReport | null {
+export function cleanReport(raw: unknown, isSitePage: (path: unknown) => string | null, isProject: (slug: string) => boolean = () => false): VisitReport | null {
+  const isPage = (path: unknown) => (path === NOT_FOUND_PAGE ? NOT_FOUND_PAGE : isSitePage(path));
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   if (typeof r["id"] !== "string" || !VISIT_ID.test(r["id"]) || !Array.isArray(r["pages"])) return null;
@@ -112,6 +136,7 @@ export function cleanReport(raw: unknown, isPage: (path: unknown) => string | nu
     src: typeof r["src"] === "string" ? r["src"].toLowerCase().replace(/[^a-z0-9 ._-]/g, "").slice(0, 40) : "",
     touch: r["touch"] === true,
     wa: cleanWa(r["wa"], isPage, isProject),
+    contact: cleanContact(r["contact"], isPage),
   };
 }
 

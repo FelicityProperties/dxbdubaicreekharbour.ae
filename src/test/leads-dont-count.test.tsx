@@ -11,7 +11,7 @@ const stats: VisitStats = {
   pages: [{ name: "Creek Haven", visits: 20 }], sources: [{ name: "Google", visits: 30 }], countries: [{ name: "United Arab Emirates", visits: 40 }], devices: [{ name: "Phone", visits: 45 }],
   waClicks: 3, waVisits: 2,
   waRecent: [{ at: "2026-10-14T10:05:00.000Z", page: "Creek Haven · Arabic", project: "Creek Haven", place: "Floating button", source: "Instagram", country: "Saudi Arabia", device: "Phone" }],
-  waByProject: [{ name: "Creek Haven", visits: 2 }], waByPlace: [{ name: "Floating button", visits: 3 }],
+  waByProject: [{ name: "Creek Haven", visits: 2 }], waByPlace: [{ name: "Floating button", visits: 3 }], calls: 1, emails: 4, contactSince: "2026-12-28",
 };
 const asked: unknown[] = [];
 let leadsAnswer: unknown = { status: "ok", leads: [] };
@@ -63,6 +63,9 @@ describe("/leads", () => {
     expect(screen.getByText(/▲ 40% on the 7 days before · each person counted once a day/)).toBeTruthy();
     // WhatsApp taps: the figure, and each tap with the visit it came from (Dubai time).
     expect(screen.getByText("in 2 visits · 4% of visits")).toBeTruthy();
+    // Call and email taps beside them, with the day their counting began.
+    expect(screen.getByText("Call taps").parentElement!.textContent).toBe("Call taps1Counted since 28 Dec 2026");
+    expect(screen.getByText("Email taps").parentElement!.textContent).toBe("Email taps4Counted since 28 Dec 2026");
     expect(screen.getByText("14 Oct, 14:05")).toBeTruthy();
     expect(screen.getByText("Creek Haven · Arabic")).toBeTruthy();
     expect(screen.getByText("Saudi Arabia")).toBeTruthy();

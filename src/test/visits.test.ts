@@ -109,6 +109,36 @@ describe("Visit reports", () => {
     expect(String(conn)).toHaveLength(16);
     expect(JSON.stringify(insert.values)).not.toContain("203.0.113.7");
     expect(insert.values[10]).toBe("[]");
+    expect(insert.values[11]).toBeNull(); // a page opened before calls and emails were counted: not counted, which isn't none
+  });
+  it("keeps call and email taps on the site's pages only, never the number or address", () => {
+    const contact = [
+      { at: 1793900000000, page: "/ar/projects/creek-haven", kind: "email", href: "mailto:someone@example.com" },
+      { at: 1793900001000, page: "/404", kind: "call" },         // the "Page not found" page
+      { at: 1793900002000, page: "/leads", kind: "call" },       // not a public page
+      { at: 1793900003000, page: "/", kind: "fax" },             // not one we count
+      { at: "soon", page: "/", kind: "call" },                   // no time
+      "junk",
+    ];
+    expect(cleanReport({ ...report, contact }, sitePath)!.contact).toEqual([
+      { at: 1793900000000, page: "/ar/projects/creek-haven", kind: "email" },
+      { at: 1793900001000, page: "/404", kind: "call" },
+    ]);
+    const many = Array.from({ length: 50 }, (_, i) => ({ at: i, page: "/", kind: "call" }));
+    expect(cleanReport({ ...report, contact: many }, sitePath)!.contact).toHaveLength(20);
+    expect(cleanReport({ ...report, contact: [] }, sitePath)!.contact).toEqual([]);
+    for (const none of [undefined, null, "x", {}]) expect(cleanReport({ ...report, contact: none }, sitePath)!.contact).toBeUndefined();
+  });
+  it("stores call and email taps with the visit, at times no later than now, and none from a robot", async () => {
+    const contact = [{ at: Date.now() + 3_600_000, page: "/", kind: "call" }];
+    await post({ ...report, contact }, { "user-agent": "Googlebot/2.1" });
+    expect(writes).toHaveLength(0);
+    await post({ ...report, contact });
+    const insert = writes.find((w) => w.q.includes("INSERT INTO site_visits"))!;
+    const taps = JSON.parse(String(insert.values[11])) as { at: string }[];
+    expect(taps).toEqual([{ at: expect.any(String), page: "/", kind: "call" }]);
+    expect(Date.parse(taps[0]!.at)).toBeLessThanOrEqual(Date.now());
+    expect(insert.q).toContain("contact_clicks");
   });
   it("stores WhatsApp taps with the visit, at times no later than now", async () => {
     const future = Date.now() + 3_600_000;

@@ -231,7 +231,10 @@ typed in by hand.
   leaves or switches away. A tap on any WhatsApp button is recorded with
   its visit (when, which button, which page, the project its message names;
   never the message) and reported at once; /leads lists each tap with that
-  visit's country, source and device. One row per visit in `site_visits` (creates
+  visit's country, source and device. A tap on a phone number or an email
+  link is counted the same way (`contact_clicks`: when, which page, call or
+  email; NULL on visits from before 28 December 2026, when it began).
+  One row per visit in `site_visits` (creates
   itself; rows older than 13 months are deleted), so the database is woken
   about once per visit, never per page. No IP address is stored: "visitor"
   is a code from IP + browser that changes daily. `/leads` reads it through

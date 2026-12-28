@@ -12,7 +12,9 @@
  *
  * A tap on a WhatsApp button is recorded with the visit (which button, on
  * which page, and the project it is about; never the message) and reported
- * at once, since WhatsApp usually takes the visitor away from the page.
+ * at once, since WhatsApp usually takes the visitor away from the page. A tap
+ * on a phone number or an email link is recorded the same way (when, on which
+ * page and which of the two; never the number or address).
  *
  * Nothing is sent from the owner's browser (marked when the password is typed
  * on /leads, or by opening /leads?me=1), from /leads itself, or from automated
@@ -21,8 +23,9 @@
  */
 import { useEffect, useRef } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { VISIT_LIMITS, type VisitReport, type WaPlace } from "@/lib/visits.shared";
+import { NOT_FOUND_PAGE, VISIT_LIMITS, type VisitReport, type WaPlace } from "@/lib/visits.shared";
 import { PROJECTS } from "@/data/projects";
+import { sitePath } from "@/lib/site-pages";
 import { splitLocale } from "@/i18n/locales";
 
 const DONT_COUNT = "dxbch-dont-count";
@@ -46,6 +49,11 @@ const randomId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto 
 const ownSite = (ref: string) => { try { return new URL(ref).host === window.location.host; } catch { return false; } };
 
 const WHATSAPP_LINK = /^(https:\/\/(wa\.me|api\.whatsapp\.com)\/|whatsapp:)/i;
+/** "call" for a link to a phone number (iPhones also make one of a number in the text), "email" for one to an email address. */
+function contactKind(href: string): "call" | "email" | null {
+  const scheme = /^\s*(tel|mailto):[^?\s]/i.exec(href)?.[1]?.toLowerCase();
+  return scheme === "tel" ? "call" : scheme === "mailto" ? "email" : null;
+}
 /** Which WhatsApp button, from where it sits on the page. */
 function waPlace(a: Element, page: string): WaPlace {
   const inside = (selector: string) => !!a.closest(selector);
@@ -120,7 +128,7 @@ export function SiteAnalytics() {
 
     const report = () => {
       if (!seen || !isCountingThisDevice() || !v.pages.length) return;
-      const body = JSON.stringify({ id: v.id, pages: v.pages, views: v.views, seconds: v.seconds, ref: v.ref, src: v.src, touch: v.touch === true, wa: v.wa ?? [] } satisfies VisitReport);
+      const body = JSON.stringify({ id: v.id, pages: v.pages, views: v.views, seconds: v.seconds, ref: v.ref, src: v.src, touch: v.touch === true, wa: v.wa ?? [], contact: v.contact ?? [] } satisfies VisitReport);
       if (body === lastSent) return; // nothing new since the last report
       lastSent = body;
       storeVisit(v);
@@ -179,25 +187,32 @@ export function SiteAnalytics() {
       }
       if (freshIfStale() && !isPrivatePath(window.location.pathname)) countPage.current?.(window.location.pathname);
     };
-    // A tap on a WhatsApp button: recorded and reported straight away (WhatsApp usually takes the visitor off the page).
-    const onWhatsApp = (e: MouseEvent) => {
+    // A tap on a WhatsApp button, a phone number or an email link: recorded and reported straight away (it usually takes
+    // the visitor off the page).
+    const onContact = (e: MouseEvent) => {
       if (e.type === "auxclick" && e.button !== 1) return;
       const a = (e.target as Element | null)?.closest?.("a[href]");
-      if (!a || !WHATSAPP_LINK.test(a.getAttribute("href") ?? "") || isPrivatePath(window.location.pathname)) return;
+      const href = a?.getAttribute("href") ?? "";
+      const kind = contactKind(href);
+      if (!a || !(kind || WHATSAPP_LINK.test(href)) || isPrivatePath(window.location.pathname)) return;
       freshIfStale();
-      const shown = window.location.pathname;
+      // On "Page not found" too: its address isn't one of the site's pages, so the tap would be refused with it.
+      const shown = sitePath(window.location.pathname) ?? NOT_FOUND_PAGE;
       if (!v.pages.includes(shown) && v.pages.length < VISIT_LIMITS.maxPages) v.pages.push(shown);
-      const taps = (v.wa ??= []);
-      if (taps.length < VISIT_LIMITS.maxWaClicks) {
+      if (kind) {
+        const taps = (v.contact ??= []);
+        if (taps.length < VISIT_LIMITS.maxContactClicks) taps.push({ at: Date.now(), page: shown, kind });
+      } else {
+        const taps = (v.wa ??= []);
         const page = splitLocale(shown).path;
-        taps.push({ at: Date.now(), page: shown, place: waPlace(a, page), project: waProject(a, a.getAttribute("href") ?? "", page) });
+        if (taps.length < VISIT_LIMITS.maxWaClicks) taps.push({ at: Date.now(), page: shown, place: waPlace(a, page), project: waProject(a, href, page) });
       }
       v.last = Date.now();
       seen = true;
       report();
     };
-    document.addEventListener("click", onWhatsApp, true);
-    document.addEventListener("auxclick", onWhatsApp, true);
+    document.addEventListener("click", onContact, true);
+    document.addEventListener("auxclick", onContact, true);
     const onVisibility = () => { if (document.visibilityState === "hidden") report(); else onBack(); };
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) onBack(); };
     document.addEventListener("visibilitychange", onVisibility);
@@ -209,8 +224,8 @@ export function SiteAnalytics() {
       window.removeEventListener("mousemove", input);
       window.clearInterval(tick);
       document.removeEventListener("visibilitychange", onVisibility);
-      document.removeEventListener("click", onWhatsApp, true);
-      document.removeEventListener("auxclick", onWhatsApp, true);
+      document.removeEventListener("click", onContact, true);
+      document.removeEventListener("auxclick", onContact, true);
       window.removeEventListener("pagehide", report);
       window.removeEventListener("pageshow", onShow);
     };

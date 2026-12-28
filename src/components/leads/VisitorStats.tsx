@@ -1,7 +1,7 @@
 /**
  * The visitor numbers on /leads: a range picker, headline figures, visits per
- * day, where visitors went, came from, live and browse on, and every tap on a
- * WhatsApp button. Data from
+ * day, where visitors went, came from, live and browse on, every tap on a
+ * WhatsApp button, and the taps on call and email links. Data from
  * getVisitStats (src/lib/visits.functions.ts), behind the /leads password.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -24,6 +24,9 @@ function change(now: number, before: number | undefined, days: number): string |
   const span = days === 1 ? "yesterday by this time" : `the ${days} days before`;
   return d === 0 ? `Same as ${span}` : `${d > 0 ? "▲" : "▼"} ${Math.abs(d)}% on ${span}`;
 }
+
+/** The day calls and emails began to be counted, for the tiles that show them. */
+const countedSince = (day: string | null) => (day ? `Counted since ${new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).format(new Date(`${day}T00:00:00Z`))}` : "Counting starts with the next visit");
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string | null }) {
   return (
@@ -238,6 +241,8 @@ export function VisitorStats({ password, onSignedOut, onCountingChange }: { pass
               note={s.enquiries === null ? "Couldn't read the enquiries" : s.enquiries && s.visits >= 2 * s.enquiries ? `1 for every ${n(Math.round(s.visits / s.enquiries))} visits` : "Form and FelicityBot"}
             />
             <Tile label="WhatsApp taps" value={n(s.waClicks)} note={s.waVisits ? `in ${n(s.waVisits)} visits · ${pct(s.waVisits, s.visits)} of visits` : "Taps on any WhatsApp button"} />
+            <Tile label="Call taps" value={s.contactSince ? n(s.calls) : "–"} note={countedSince(s.contactSince)} />
+            <Tile label="Email taps" value={s.contactSince ? n(s.emails) : "–"} note={countedSince(s.contactSince)} />
           </div>
           {s.days > 1 && <DailyChart daily={s.daily} />}
           <WhatsAppTaps s={s} />
@@ -251,7 +256,8 @@ export function VisitorStats({ password, onSignedOut, onCountingChange }: { pass
           </div>
           <p className="viz-foot">
             Time counts only while the site is on screen and in use; half an hour without use ends a visit. Visits show here once the
-            visitor leaves or switches away. No cookies are used.
+            visitor leaves or switches away. No cookies are used. Email taps are taps on our email address or an email button. The
+            pages have no call button: call taps are taps on our number where a phone makes it a link, as iPhones do.
           </p>
           <p className="viz-foot">
             {counted ? "Your visits from this browser are counted." : "Your own visits from this browser are not counted."}{" "}
