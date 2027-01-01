@@ -270,6 +270,7 @@ export const OUR_SITES: { name: string; line: string; href: (locale: Locale) => 
   { name: "DXB Dubai Hills", line: msg("Every project in Dubai Hills Estate"), href: dubaiHillsUrl },
   { name: "For Rent in Dubai", line: msg("Rent from owners, with registered rents"), href: inLanguage("https://www.forrentindubai.com", "/rents/dubai-creek-harbour") },
   { name: "Dubai Home Valuation", line: msg("What your home could sell or rent for, from DLD records"), href: inLanguage("https://www.dubaihomevaluation.com") },
+  { name: "Dubai Handover Check", line: msg("Whether an off-plan project is on time, from DLD records"), href: () => "https://dubai-handover-check.vercel.app" },
   { name: "Dubai for Asia", line: msg("Dubai homes for buyers in Asia, in Chinese, Japanese and Korean"), href: () => "https://www.dubaiforasia.com" },
   { name: "Felicity Cockpit", line: msg("Market intelligence for Dubai property"), href: () => "https://felicitycockpit.com" },
   { name: "Felicity Properties", line: msg("Our company website"), href: () => "https://www.felicitypro.com" },
