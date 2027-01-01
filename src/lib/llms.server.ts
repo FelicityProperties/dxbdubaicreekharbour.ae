@@ -128,6 +128,9 @@ export function llmsText(): string {
     "",
     `- [Terms of use](${pageUrl("/terms")}): what the figures are, and what they are not.`,
     `- [Privacy notice](${pageUrl("/privacy")}): what the site collects when you enquire.`,
+    `- [Cookies](${pageUrl("/cookies")}): the site sets none, and what it keeps in the browser instead.`,
+    `- [Copyright and reports](${pageUrl("/copyright")}): who owns the pictures and text, and how to report a mistake or a misuse.`,
+    `- [Contact](${pageUrl("/contact")}): WhatsApp, phone, email, office address and licence details.`,
     "",
   ].join("\n");
 }

@@ -688,7 +688,7 @@
  .legal-toc a:active {color:var(--brass-text);}
  .legal-toc .teaser-link {margin-top:4px;border-bottom:0;color:var(--brass-text);}
  .legal-body section {scroll-margin-top:56px;}
- .legal-body p {font-size:15px;line-height:1.75;}
+ .legal-body :is(p,li) {font-size:15px;line-height:1.75;}
  .page-legal .source-note a {padding-block:15px;} /* the links inside a sentence: 44px to tap, lines unmoved */
  @keyframes data-drop {from {opacity:0;transform:translateY(-6px);}}
 

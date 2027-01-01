@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { PROJECTS, DISTRICT, SITE, FAQ } from "@/data/projects";
 import { BENEFITS } from "@/data/benefits";
-import { TERMS, PRIVACY } from "@/data/legal";
+import { TERMS, PRIVACY, COOKIES, COPYRIGHT } from "@/data/legal";
 import { TX, LATEST_ROW, salesCount12m, rentalsCount12m } from "@/data/transactions";
 import { aed, num, projectLabel } from "@/lib/format";
 import { DESCRIPTION_MAX, TITLE_MAX, projectDescription, projectTitle } from "@/lib/seo";
@@ -198,7 +198,7 @@ describe("Search results", () => {
     // Every entry is on the address the site is served from, never one that redirects to it.
     for (const loc of all) expect(loc.startsWith(`${SITE.url}/`), loc).toBe(true);
     const locs = all.map((loc) => loc.slice(SITE.url.length) || "/");
-    const pages = ["/", "/projects", "/payment-plans", "/market", "/area", "/guide", "/terms", "/privacy", ...PROJECTS.map((p) => `/projects/${p.slug}`)];
+    const pages = ["/", "/projects", "/payment-plans", "/market", "/area", "/guide", "/terms", "/privacy", "/cookies", "/copyright", "/contact", ...PROJECTS.map((p) => `/projects/${p.slug}`)];
     // every page in English, Arabic and Chinese
     for (const page of pages) for (const l of LOCALES) expect(locs, `${l} ${page}`).toContain(localizePath(page, l));
     expect(locs.length).toBe(pages.length * LOCALES.length);
@@ -212,12 +212,14 @@ describe("Search results", () => {
     }
     // data pages are dated no earlier than the snapshot; the legal pages carry their own "last updated" date
     for (const m of xml.matchAll(/<loc>[^<]+?(\/[a-z0-9/-]*)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) {
-      if (/\/(terms|privacy)$/.test(m[1]!)) continue;
+      if (/\/(terms|privacy|cookies|copyright)$/.test(m[1]!)) continue;
       expect(m[2]! >= TX.source.snapshotDate, m[1]).toBe(true);
     }
     for (const l of LOCALES) {
       expect(xml).toContain(`${localizePath("/terms", l)}</loc><lastmod>${TERMS.lastUpdated}</lastmod>`);
       expect(xml).toContain(`${localizePath("/privacy", l)}</loc><lastmod>${PRIVACY.lastUpdated}</lastmod>`);
+      expect(xml).toContain(`${localizePath("/cookies", l)}</loc><lastmod>${COOKIES.lastUpdated}</lastmod>`);
+      expect(xml).toContain(`${localizePath("/copyright", l)}</loc><lastmod>${COPYRIGHT.lastUpdated}</lastmod>`);
     }
     // every route file except the root, the private leads page and the dynamic project route has a sitemap entry
     const routes = readdirSync(join(process.cwd(), "src/routes")).filter((f) => f.endsWith(".tsx") && !["__root.tsx", "leads.tsx", "projects.$slug.tsx"].includes(f));

@@ -11,7 +11,7 @@ import { codeFiles } from "@/i18n/code-files";
 import { FELICITYBOT_SYSTEM } from "@/lib/felicitybot.knowledge";
 import { safeHref } from "@/lib/felicitybot.shared";
 import { SITE } from "@/data/projects";
-import { dubaiHillsUrl } from "@/components/showcase/shared";
+import { OUR_SITES, dubaiHillsUrl } from "@/components/showcase/shared";
 import { LOCALES } from "@/i18n/locales";
 
 const ROOT = process.cwd();
@@ -41,7 +41,7 @@ describe("no links to the developer's website", () => {
   });
 });
 
-// The one other website the pages link to is the operator's own, for Dubai Hills Estate (the owner, 12 Nov 2026).
+// The other websites the pages link to are the operator's own (the owner: Dubai Hills, 12 Nov 2026; all of them, 29 Dec 2026).
 describe("the footer's link to the operator's Dubai Hills site", () => {
   it("goes to that site in the page's language", () => {
     expect(dubaiHillsUrl()).toBe("https://www.dubaihillsoffplan.com");
@@ -50,7 +50,8 @@ describe("the footer's link to the operator's Dubai Hills site", () => {
 
   it("is an ordinary link search engines follow, in a new tab, that keeps the referrer", () => {
     const footer = readFileSync(join(ROOT, "src/components/showcase/shared.tsx"), "utf8");
-    const links = footer.match(/<a href=\{dubaiHillsUrl\(t\.locale\)\}[^>]*>/g) ?? [];
-    expect(links).toEqual(['<a href={dubaiHillsUrl(t.locale)} target="_blank" rel="noopener" className="underline underline-offset-4">']);
+    const links = footer.match(/<a href=\{s\.href\(t\.locale\)\}[^>]*>/g) ?? [];
+    expect(links).toEqual(['<a href={s.href(t.locale)} target="_blank" rel="noopener">']);
+    expect(OUR_SITES.find((s) => s.name === "DXB Dubai Hills")?.href("ar")).toBe(dubaiHillsUrl("ar"));
   });
 });

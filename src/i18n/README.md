@@ -13,7 +13,7 @@ The site is in English (bare paths), Arabic (`/ar/…`, right to left) and Simpl
 - Route heads get the language as `match.context.locale` (set by the root route's `beforeLoad`), and build
   their tags with `pageHead()` from `src/lib/seo.ts` (canonical + the other languages + share tags).
 - Dictionaries: `ar/` and `zh/`, each `ui.json` (text typed in code), `data.json` (text from the data files),
-  `legal.json` (Terms and Privacy). The browser loads only the dictionary of the page's language
+  `legal.json` (Terms, Privacy, Cookies, Copyright and reports). The browser loads only the dictionary of the page's language
   (`src/client.tsx`); the server holds both (`src/server.ts`).
 - `npm run i18n:keys` lists every key in `keys.json` and prints what each language still lacks.
   `src/test/i18n.test.ts` fails while a key is untranslated, a translation changes a number or drops a

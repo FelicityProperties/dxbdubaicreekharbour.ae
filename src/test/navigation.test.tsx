@@ -20,7 +20,7 @@ afterEach(cleanup);
 
 const project = PROJECTS[0]!.slug;
 /** Each page, and whether it has an enquiry form of its own. */
-const PAGES: [string, boolean][] = [["/", true], ["/projects", true], [`/projects/${project}`, true], ["/market", true], ["/guide", true], ["/terms", false], ["/privacy", false], ["/projects/no-such-project", false], ["/no-such-page", false], ["/leads", false]];
+const PAGES: [string, boolean][] = [["/", true], ["/projects", true], [`/projects/${project}`, true], ["/market", true], ["/guide", true], ["/terms", false], ["/privacy", false], ["/cookies", false], ["/copyright", false], ["/contact", false], ["/projects/no-such-project", false], ["/no-such-page", false], ["/leads", false]];
 const hrefs = (root: ParentNode) => [...root.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
 
 describe("'Enquire'", () => {

@@ -27,7 +27,7 @@ describe("/llms.txt (the site described for AI assistants)", () => {
   it("links every project once and every main page, on the address the site is served from", () => {
     const linked = [...text.matchAll(/\]\((https:\/\/[^\s)]+)\)/g)].map((m) => m[1]!);
     for (const p of PROJECTS) expect(linked.filter((u) => u === pageUrl(`/projects/${p.slug}`)), p.slug).toHaveLength(1);
-    for (const path of ["/projects", "/payment-plans", "/market", "/area", "/guide", "/terms", "/privacy"]) expect(linked, path).toContain(pageUrl(path));
+    for (const path of ["/projects", "/payment-plans", "/market", "/area", "/guide", "/terms", "/privacy", "/cookies", "/copyright", "/contact"]) expect(linked, path).toContain(pageUrl(path));
     expect(linked).toContain(`${pageUrl("/area")}#business-district`);
     expect(linked).toContain(pageUrl("/", "ar"));
     expect(linked).toContain(pageUrl("/", "zh"));

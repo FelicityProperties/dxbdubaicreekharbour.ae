@@ -11,7 +11,9 @@ import { PHONE_QUERY } from "@/lib/phone";
 /** English, for callers outside a page: fillOperator() defaults to it. */
 const EN = tFor("en");
 
-export type LegalSection = { heading: string; paragraphs: string[] };
+/** A section's list, where it has one, follows its paragraphs. */
+export type LegalSection = { heading: string; paragraphs: string[]; list?: string[] };
+export type LegalPath = "/terms" | "/privacy" | "/cookies" | "/copyright";
 export type LegalDoc = { title: string; intro: string; lastUpdated: string; sections: LegalSection[] };
 
 /**
@@ -29,12 +31,16 @@ export function fillOperator(text: string, t: T = EN): string {
     .replace(/\{\{email\}\}/g, () => SITE.email);
 }
 
-export function LegalPage({ doc, path, other }: { doc: LegalDoc; path: "/terms" | "/privacy"; other: { to: "/terms" | "/privacy"; label: string } }) {
+export function LegalPage({ doc, path, other }: { doc: LegalDoc; path: LegalPath; other: { to: LegalPath; label: string } }) {
   const t = useT();
   // A phone number inside right-to-left text keeps its digit groups in order only when isolated left to right:
   // the legal text's own "+971 56 352 0611" gets Unicode isolates, the contact line below a left-to-right span.
   const rtl = LOCALE_META[t.locale].dir === "rtl";
   const fill = (text: string) => { const s = fillOperator(t(text), t); return rtl ? s.replace(/\+\d[\d ]*\d/g, (m) => `\u2066${m}\u2069`) : s; };
+  // Links the legal text carries as tags: <privacy>…</privacy>, <cookies>…</cookies>, <copyright>…</copyright>, <email>…</email>.
+  const page = (to: LegalPath) => (inner: string) => <Link to={to} className="underline underline-offset-4">{inner}</Link>;
+  const tags = { privacy: page("/privacy"), cookies: page("/cookies"), copyright: page("/copyright"), email: (inner: string) => <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{inner}</a> };
+  const rich = (text: string) => <Rich text={fill(text)} tags={tags} />;
   const ltr = (text: string) => (t.locale === "en" ? text : <span dir="ltr">{text}</span>);
   // Phones: the contents become a bar that sticks under the top bar, names the section being read and opens the
   // list of sections over the text (a tap outside or Escape closes it). Computers keep the side column as it is.
@@ -94,7 +100,7 @@ export function LegalPage({ doc, path, other }: { doc: LegalDoc; path: "/terms" 
       <nav ref={toc} className={`legal-toc${open ? " is-open" : ""}`} aria-label={t("On this page")} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
         <button ref={toggle} type="button" className="legal-toc-toggle hidden" aria-expanded={open} aria-controls="legal-toc-list" onClick={toggleList}><span className="legal-toc-text"><span className="legal-toc-title">{t("On this page")}</span>{reading && <span className="legal-toc-now">{t(reading.heading)}</span>}</span><ChevronDown aria-hidden="true" /></button>
         <div className="legal-toc-list" id="legal-toc-list"><ul>{doc.sections.map((s, i) => <li key={s.heading}><a href={`#s${i + 1}`} aria-current={i === current ? "location" : undefined} onClick={() => setOpen(false)}>{t(s.heading)}</a></li>)}</ul><Link to={other.to} className="teaser-link">{other.label}</Link></div></nav>
-      <div className="legal-body">{doc.sections.map((s, i) => <section key={s.heading} id={`s${i + 1}`}><h2>{t(s.heading)}</h2>{s.paragraphs.map((p, j) => <p key={j}>{fill(p)}</p>)}</section>)}
+      <div className="legal-body">{doc.sections.map((s, i) => <section key={s.heading} id={`s${i + 1}`}><h2>{t(s.heading)}</h2>{s.paragraphs.map((p, j) => <p key={j}>{rich(p)}</p>)}{s.list && <ul>{s.list.map((item, j) => <li key={j}>{rich(item)}</li>)}</ul>}</section>)}
         <p className="source-note"><Rich text={t("Questions about this page: WhatsApp <phone>{phone}</phone> or <email>{email}</email>.", { phone: SITE.whatsappDisplay, email: SITE.email })} tags={{ phone: (s) => ltr(s), email: (s) => <a href={`mailto:${SITE.email}`}>{s}</a> }} /></p></div>
     </div></section>
   </main>;

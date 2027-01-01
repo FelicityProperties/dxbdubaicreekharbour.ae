@@ -8,6 +8,9 @@ import { Route as HomeRoute } from "@/routes/index";
 import { Route as ProjectsRoute } from "@/routes/projects.index";
 import { Route as TermsRoute } from "@/routes/terms";
 import { Route as PrivacyRoute } from "@/routes/privacy";
+import { Route as CookiesRoute } from "@/routes/cookies";
+import { Route as CopyrightRoute } from "@/routes/copyright";
+import { Route as ContactRoute } from "@/routes/contact";
 import { loadMessages, tFor } from "@/i18n/messages";
 import { LOCALES, LOCALE_META, localizePath, type Locale } from "@/i18n/locales";
 
@@ -29,10 +32,10 @@ beforeAll(async () => {
 });
 
 describe("Share previews", () => {
-  it("give Terms and Privacy a small card in every language, and content pages a large one", () => {
+  it("give the legal and contact pages a small card in every language, and content pages a large one", () => {
     for (const locale of LOCALES) {
       const root = headOf(RootRoute, locale);
-      for (const [page, route] of [["/terms", TermsRoute], ["/privacy", PrivacyRoute]] as const) expect(pageMeta(root, headOf(route, locale)).get("twitter:card"), `${page} ${locale}`).toBe("summary");
+      for (const [page, route] of [["/terms", TermsRoute], ["/privacy", PrivacyRoute], ["/cookies", CookiesRoute], ["/copyright", CopyrightRoute], ["/contact", ContactRoute]] as const) expect(pageMeta(root, headOf(route, locale)).get("twitter:card"), `${page} ${locale}`).toBe("summary");
       for (const [page, route] of [["/", HomeRoute], ["/projects", ProjectsRoute]] as const) expect(pageMeta(root, headOf(route, locale)).get("twitter:card"), `${page} ${locale}`).toBe("summary_large_image");
     }
   });

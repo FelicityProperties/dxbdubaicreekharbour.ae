@@ -5,7 +5,7 @@ import { LOCALE_META, splitLocale } from "@/i18n/locales";
 
 const NAMES: Record<string, string> = {
   "/": "Home", "/projects": "All projects", "/payment-plans": "Payment plans", "/market": "Market data",
-  "/area": "The area", "/guide": "Buying guide", "/terms": "Terms", "/privacy": "Privacy",
+  "/area": "The area", "/guide": "Buying guide", "/terms": "Terms", "/privacy": "Privacy", "/cookies": "Cookies", "/copyright": "Copyright and reports", "/contact": "Contact",
   ...Object.fromEntries(PROJECTS.map((p) => [`/projects/${p.slug}`, projectLabel(p)])),
 };
 

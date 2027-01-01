@@ -11,7 +11,7 @@
 import { PROJECTS, DISTRICT, GUIDE, COSTS, FAQ, SITE } from "@/data/projects";
 import { BENEFITS } from "@/data/benefits";
 import { BUSINESS_DISTRICT } from "@/data/business-district";
-import { TERMS, PRIVACY } from "@/data/legal";
+import { TERMS, PRIVACY, COOKIES, COPYRIGHT } from "@/data/legal";
 import { TX, UNASSIGNED } from "@/data/transactions";
 
 /** Keys never shown as prose, or shown exactly as they are in every language. */
@@ -63,10 +63,12 @@ export function txStrings(): string[] {
   return [...out].sort();
 }
 
-/** The Terms of Use and Privacy Notice (the "legal" dictionary). */
+/** The Terms of Use, Privacy Notice, Cookies, and Copyright and reports (the "legal" dictionary). */
 export function legalStrings(): string[] {
   const out = new Set<string>();
   walk(TERMS, out);
   walk(PRIVACY, out);
+  walk(COOKIES, out);
+  walk(COPYRIGHT, out);
   return [...out].sort();
 }

@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AreaRouteImport } from './routes/area'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as CopyrightRouteImport } from './routes/copyright'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -30,6 +33,21 @@ const IndexRoute = IndexRouteImport.update({
 const AreaRoute = AreaRouteImport.update({
   id: '/area',
   path: '/area',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CopyrightRoute = CopyrightRouteImport.update({
+  id: '/copyright',
+  path: '/copyright',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuideRoute = GuideRouteImport.update({
@@ -86,6 +104,9 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/area': typeof AreaRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
+  '/copyright': typeof CopyrightRoute
   '/guide': typeof GuideRoute
   '/leads': typeof LeadsRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -100,6 +121,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/area': typeof AreaRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
+  '/copyright': typeof CopyrightRoute
   '/guide': typeof GuideRoute
   '/leads': typeof LeadsRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -115,6 +139,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/area': typeof AreaRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
+  '/copyright': typeof CopyrightRoute
   '/guide': typeof GuideRoute
   '/leads': typeof LeadsRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -131,6 +158,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/area'
+    | '/contact'
+    | '/cookies'
+    | '/copyright'
     | '/guide'
     | '/leads'
     | '/llms.txt'
@@ -145,6 +175,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/area'
+    | '/contact'
+    | '/cookies'
+    | '/copyright'
     | '/guide'
     | '/leads'
     | '/llms.txt'
@@ -159,6 +192,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/area'
+    | '/contact'
+    | '/cookies'
+    | '/copyright'
     | '/guide'
     | '/leads'
     | '/llms.txt'
@@ -174,6 +210,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AreaRoute: typeof AreaRoute
+  ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
+  CopyrightRoute: typeof CopyrightRoute
   GuideRoute: typeof GuideRoute
   LeadsRoute: typeof LeadsRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -200,6 +239,27 @@ declare module '@tanstack/react-router' {
       path: '/area'
       fullPath: '/area'
       preLoaderRoute: typeof AreaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/copyright': {
+      id: '/copyright'
+      path: '/copyright'
+      fullPath: '/copyright'
+      preLoaderRoute: typeof CopyrightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guide': {
@@ -278,6 +338,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AreaRoute: AreaRoute,
+  ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
+  CopyrightRoute: CopyrightRoute,
   GuideRoute: GuideRoute,
   LeadsRoute: LeadsRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,

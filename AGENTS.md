@@ -82,7 +82,7 @@
 - Routes: `/` (home: snapshot, filterable collection, plans, latest
   transactions, district teaser, guide teaser, enquiry, FAQ), `/projects`
   (the same collection as a page of its own), `/projects/$slug`,
-  `/payment-plans`, `/market`, `/area`, `/guide`, `/terms`, `/privacy`,
+  `/payment-plans`, `/market`, `/area`, `/guide`, `/terms`, `/privacy`, `/cookies`, `/copyright`, `/contact`,
   `/leads`. Navigation links to pages, never to `/#section`; hash links are
   only for jumps within the page you are on.
 - Search: titles stay within 60 characters and descriptions within 160
